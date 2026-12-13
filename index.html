@@ -58,9 +58,8 @@ p,small{color:var(--mute)}
   <header><button class="ghost" id="back">Назад</button><div class="ava" id="chAva"></div><div><b id="chName"></b><br><small id="chState"></small></div><button class="ghost" id="keyBtn" style="margin-left:auto" hidden>Ключ</button></header>
   <div id="msgs"></div>
   <div class="bar" id="keybar" hidden><input id="key" type="password" placeholder="Ключ (пусто = бесплатный)" autocomplete="off"><button type="button" id="keySave">Сохранить</button></div>
-  <form class="bar" id="form"><input id="text" placeholder="Сообщение" autocomplete="off" maxlength="2000"><button>Отправить</button></form>
+  <form class="bar" id="form"><input id="text" placeholder="Сообщение" autocomplete="off" maxlength="1000"><button>Отправить</button></form>
 </section>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
 <script>
 const $=id=>document.getElementById(id),PRE='msgr-v1-',BOT='e';
 let busy=false;
@@ -69,7 +68,7 @@ try{me=JSON.parse(localStorage.getItem('m_me'));if(me)chats=JSON.parse(localStor
 const save=()=>{try{localStorage.setItem('m_me',JSON.stringify(me));localStorage.setItem('m_chats_'+me.nick,JSON.stringify(chats))}catch(e){$('status').textContent='Память браузера недоступна или полна'}};
 const show=id=>document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));
 function paint(el,a,name){el.style.backgroundImage=a?`url("${a}")`:'';el.textContent=a?'':(name||'?')[0].toUpperCase()}
-const online=n=>n===BOT||(conns[n]&&conns[n].open);
+const online=n=>n===BOT;
 const chat=n=>chats[n]||(chats[n]={name:n,ava:'',msgs:[]});
 
 $('file').onchange=e=>{const f=e.target.files[0];if(!f)return;const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=c.height=128;const s=Math.min(i.width,i.height);c.getContext('2d').drawImage(i,(i.width-s)/2,(i.height-s)/2,s,s,0,0,128,128);ava=c.toDataURL('image/jpeg',.8);$('pick').style.backgroundImage=`url("${ava}")`;URL.revokeObjectURL(i.src)};i.src=URL.createObjectURL(f)};
@@ -88,47 +87,48 @@ $('enter').onclick=async()=>{const name=$('name').value.trim(),nick=$('nick').va
   try{chats=JSON.parse(localStorage.getItem('m_chats_'+nick))||{}}catch(e){}
   $('pass').value='';save();start()};
 $('out').onclick=()=>location.reload();
-function start(){
-  paint($('myAva'),me.ava,me.name);$('myNick').textContent=me.name+' @'+me.nick;if(!chats[BOT]){chats[BOT]={name:'AI',ava:'',msgs:[]}}chats[BOT].name='AI';save();chats[BOT]&&chats[BOT].msgs.forEach(m=>{if(!m.me&&m.text&&m.text.includes('exceeded_limit'))m.text='Лимит Claude был исчерпан.'});show('home');render();setTimeout(sync,500);
-  if(!window.Peer){$('status').textContent='Нет интернета. Обнови страницу';return}
-  peer=new Peer(PRE+me.nick);
-  peer.on('open',()=>{$('status').textContent='В сети';Object.keys(chats).forEach(connect)});
-  peer.on('connection',c=>wire(c,c.peer.slice(PRE.length)));
-  peer.on('disconnected',()=>{$('status').textContent='Связь пропала, переподключаюсь…';setTimeout(()=>{if(!peer.destroyed&&peer.disconnected)peer.reconnect()},3000)});
-  peer.on('error',e=>{if(e.type==='unavailable-id'){$('status').textContent='Ник занят или открыт в другой вкладке';peer.destroy();setTimeout(start,8000)}});
-}
-function connect(n){if(n!==BOT&&peer&&peer.open&&!online(n))wire(peer.connect(PRE+n,{reliable:true}),n)}
-function wire(c,n){
-  if(n===BOT){c.close();return}
-  c.on('open',()=>{conns[n]=c;c.send({t:'hello',name:me.name,ava:me.ava,box:inbox(n)});if(chats[n])chats[n].msgs.filter(m=>m.me&&!m.ok).forEach(m=>c.send({t:'msg',id:m.id,text:m.text,time:m.time}));render()});
-  c.on('data',d=>handle(n,d,x=>c.send(x)));
-  c.on('close',()=>{if(conns[n]===c)delete conns[n];render()});
-}
-function inbox(n){const h=chat(n);if(!h.in){h.in='msgr-'+Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');save()}return h.in}
-function handle(n,d,reply){
-  if(!d)return;const h=chat(n);
-  if(d.t==='hello'){h.name=String(d.name).slice(0,30);h.ava=/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(d.ava)?d.ava:'';if(/^msgr-[a-f0-9]{32}$/.test(d.box))h.out=d.box}
-  if(d.t==='msg'){if(!h.msgs.some(m=>!m.me&&m.id===d.id)){h.msgs.push({id:d.id,text:String(d.text).slice(0,2000),time:+d.time,me:false});h.msgs.sort((x,y)=>x.time-y.time)}reply({t:'ack',id:d.id})}
-  if(d.t==='ack'){const m=h.msgs.find(m=>m.me&&m.id===d.id);if(m)m.ok=true}
-  save();render()}
-async function post(box,o){const body=JSON.stringify(o);if(new TextEncoder().encode(body).length>4000)return false;
-  try{return(await fetch('https://ntfy.sh/'+box,{method:'POST',body})).ok}catch(e){return false}}
-async function relay(n,m){const h=chats[n];if(!h.out||online(n)||m.sending)return;m.sending=true;
-  if(await post(h.out,{t:'msg',id:m.id,text:m.text,time:m.time}))m.sent=Date.now();delete m.sending;save();render()}
-let pulling=false;
+const box=n=>'msgr2-u-'+n,EC={name:'ECDH',namedCurve:'P-256'};
+const b64=a=>btoa(String.fromCharCode(...new Uint8Array(a))),un=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+let kp=null,seen=[],pulling=false;
+async function start(){
+  paint($('myAva'),me.ava,me.name);$('myNick').textContent=me.name+' @'+me.nick;
+  if(!chats[BOT])chats[BOT]={name:'AI',ava:'',msgs:[]};chats[BOT].name='AI';
+  try{
+    kp=JSON.parse(localStorage.getItem('m_kp_'+me.nick));
+    if(!kp){const k=await crypto.subtle.generateKey(EC,true,['deriveKey']);kp={pub:b64(await crypto.subtle.exportKey('raw',k.publicKey)),priv:await crypto.subtle.exportKey('jwk',k.privateKey)};localStorage.setItem('m_kp_'+me.nick,JSON.stringify(kp))}
+    seen=JSON.parse(localStorage.getItem('m_seen_'+me.nick))||[];
+  }catch(e){note('Открой сайт по https в обычном браузере')}
+  for(const n in chats)if(!chats[n].pub)chats[n].msgs.forEach(m=>{if(m.me&&!m.ok&&n!==BOT)delete m.sent});
+  save();show('home');render();sync()}
+async function secret(pub){
+  const mine=await crypto.subtle.importKey('jwk',kp.priv,EC,false,['deriveKey']),their=await crypto.subtle.importKey('raw',un(pub),EC,false,[]);
+  return crypto.subtle.deriveKey({name:'ECDH',public:their},mine,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function post(n,o){try{return(await fetch('https://ntfy.sh/'+box(n),{method:'POST',body:JSON.stringify(o)})).ok}catch(e){return false}}
+function thumb(){return new Promise(res=>{if(!me.ava)return res('');const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=c.height=48;c.getContext('2d').drawImage(i,0,0,48,48);res(c.toDataURL('image/jpeg',.6))};i.onerror=()=>res('');i.src=me.ava})}
+async function hi(n,need){if(n!==BOT&&kp)await post(n,{t:'hi',from:me.nick,name:me.name,ava:await thumb(),k:kp.pub,need})}
+async function seal(n,o){const iv=crypto.getRandomValues(new Uint8Array(12)),c=await crypto.subtle.encrypt({name:'AES-GCM',iv},await secret(chats[n].pub),new TextEncoder().encode(JSON.stringify(o)));
+  return post(n,{t:'e',from:me.nick,iv:b64(iv),c:b64(c)})}
+function handle(n,d){const h=chat(n);
+  if(d.t==='msg'){if(!h.msgs.some(m=>!m.me&&m.id===d.id)){h.msgs.push({id:d.id,text:String(d.text).slice(0,1000),time:+d.time,me:false});h.msgs.sort((x,y)=>x.time-y.time)}seal(n,{t:'ack',id:d.id})}
+  if(d.t==='ack'){const m=h.msgs.find(m=>m.me&&m.id===d.id);if(m)m.ok=true}}
+async function receive(d){
+  const n=d.from;if(!/^[a-z0-9_]{3,20}$/.test(n)||n===me.nick)return;const h=chat(n);
+  if(d.t==='hi'){if(h.pub!==d.k)h.msgs.forEach(m=>{if(m.me&&!m.ok)delete m.sent});h.pub=String(d.k);h.name=String(d.name).slice(0,30);
+    h.ava=/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(d.ava)?d.ava:'';if(d.need)await hi(n,false)}
+  if(d.t==='e'){try{const t=await crypto.subtle.decrypt({name:'AES-GCM',iv:un(d.iv)},await secret(h.pub),un(d.c));handle(n,JSON.parse(new TextDecoder().decode(t)))}catch(e){await hi(n,true)}}}
+async function relay(n,m){const h=chats[n];if(m.sending||!kp)return;
+  if(!h.pub){if(Date.now()-(h.hiAt||0)>6e5){h.hiAt=Date.now();await hi(n,true)}return}
+  m.sending=true;if(await seal(n,{t:'msg',id:m.id,text:m.text,time:m.time}))m.sent=Date.now();delete m.sending;save();render()}
 async function sync(){
-  if(!me||!$('login').matches(':not(.on)')||pulling)return;pulling=true;
-  const names=Object.keys(chats).filter(n=>chats[n].in);
-  try{if(names.length){
-    const r=await fetch('https://ntfy.sh/'+names.map(n=>chats[n].in).join(',')+'/json?poll=1&since=12h');
-    if(r.ok)for(const line of (await r.text()).split('\n')){try{const e=JSON.parse(line);if(e.event!=='message')continue;
-      const n=names.find(n=>chats[n].in===e.topic),d=JSON.parse(e.message);if(!n)continue;
-      const old=d.t==='msg'&&chats[n].msgs.some(m=>!m.me&&m.id===d.id);
-      handle(n,d,x=>{if(!old&&chats[n].out)post(chats[n].out,x)})}catch(e){}}
-  }}catch(e){}
-  for(const n in chats)for(const m of chats[n].msgs)if(n!==BOT&&m.me&&!m.ok&&(!m.sent||Date.now()-m.sent>432e5))await relay(n,m);
+  if(!me||!kp||!$('login').matches(':not(.on)')||pulling)return;pulling=true;
+  try{const r=await fetch('https://ntfy.sh/'+box(me.nick)+'/json?poll=1&since=12h');
+    if(!r.ok)throw 0;$('status').textContent='В сети';
+    for(const line of (await r.text()).split('\n')){try{const e=JSON.parse(line);if(e.event!=='message'||seen.includes(e.id))continue;seen.push(e.id);await receive(JSON.parse(e.message))}catch(e){}}
+    seen=seen.slice(-500);localStorage.setItem('m_seen_'+me.nick,JSON.stringify(seen));save();render();
+  }catch(e){$('status').textContent='Нет связи с сервером ntfy.sh'}
+  for(const n in chats)if(n!==BOT)for(const m of chats[n].msgs)if(m.me&&!m.ok&&(!m.sent||Date.now()-m.sent>432e5))await relay(n,m);
   pulling=false}
-setInterval(sync,15000);
+setInterval(sync,10000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
 function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt)e.textContent=txt;return e}
 function render(){
@@ -136,18 +136,18 @@ function render(){
   const last=n=>chats[n].msgs.at(-1);
   Object.keys(chats).sort((a,b)=>(last(b)?.time||0)-(last(a)?.time||0)).forEach(n=>{
     const h=chats[n],r=el('div','row'),a=el('div','ava'),t=el('div');paint(a,h.ava,h.name);
-    t.append(el('b','',h.name),el('small','',last(n)?.text||'@'+n));
+    t.append(el('b','',h.name),el('small','',last(n)?.text||(n===BOT?'ИИ-бот':'@'+n)));
     r.append(a,t,el('small','',online(n)?'в сети':''));r.onclick=()=>open_(n);L.append(r)});
   if(!L.children.length)L.append(el('div','empty','Чатов пока нет. Впиши ник друга сверху и нажми «Написать».'));
   if(!cur)return;
   const h=chats[cur];paint($('chAva'),h.ava,h.name);$('chName').textContent=h.name;
-  $('chState').textContent=cur===BOT?(busy?'печатает…':'ИИ-бот'+(provider(getKey())?', '+provider(getKey()).name:'')):online(cur)?'в сети':h.out?'не в сети, сообщения дождутся до 12 часов':'не в сети, отправлю, когда встретитесь онлайн';
+  $('chState').textContent=cur===BOT?(busy?'печатает…':'ИИ-бот'+(provider(getKey())?', '+provider(getKey()).name:'')):online(cur)?'в сети':h.pub?'сообщения ждут до 12 часов':'жду, пока друг откроет мессенджер';
   $('keyBtn').hidden=cur!==BOT||!!GROQ_KEY;
   const M=$('msgs');M.textContent='';
   h.msgs.forEach(m=>{const d=el('div','m'+(m.me?' me':''),m.text);d.append(el('span','',new Date(m.time).toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'})+(m.me?(m.ok?' ✓✓':m.sent?' ✓':' ⏳'):'')));M.append(d)});
   M.scrollTop=M.scrollHeight;
 }
-function open_(n){cur=n;show('chat');connect(n);render()}
+function open_(n){cur=n;show('chat');if(n!==BOT&&!chat(n).pub&&Date.now()-(chats[n].hiAt||0)>6e4){chats[n].hiAt=Date.now();hi(n,true)}render()}
 $('add').onclick=()=>{const n=$('friend').value.trim().toLowerCase().replace('@','');if(!/^[a-z0-9_]{3,20}$/.test(n)||n===me.nick)return note('Проверь ник друга');$('friend').value='';chat(n);save();open_(n)};
 $('back').onclick=()=>{$('keybar').hidden=true;cur=null;show('home');render()};
 $('form').onsubmit=e=>{e.preventDefault();const text=$('text').value.trim();if(!text)return;
@@ -155,7 +155,7 @@ $('form').onsubmit=e=>{e.preventDefault();const text=$('text').value.trim();if(!
   if(cur===BOT){if(busy)return;m.ok=true}
   chats[cur].msgs.push(m);$('text').value='';
   if(cur===BOT){save();askBot();return}
-  if(online(cur))conns[cur].send({t:'msg',id:m.id,text,time:m.time});else{connect(cur);relay(cur,m)}
+  relay(cur,m);
   save();render()};
 const GROQ_KEY=''; // сюда вшивается ключ Groq (gsk_...)
 const getKey=()=>{if(GROQ_KEY)return GROQ_KEY;try{return localStorage.getItem('m_key')||''}catch(e){return''}};
@@ -191,13 +191,13 @@ async function askBot(){
   h.msgs.push({text,time:Date.now(),me:false,err});busy=false;save();render();
 }
 $('backup').onclick=()=>{let pw='';try{pw=localStorage.getItem('m_pw_'+me.nick)}catch(e){}
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({me,chats,pw})],{type:'application/json'}));a.download='messenger-copy.json';a.click()};
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({me,chats,pw,kp})],{type:'application/json'}));a.download='messenger-copy.json';a.click()};
 $('restore').onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());
   if(!/^[a-z0-9_]{3,20}$/.test(d.me.nick))throw 0;
   const old=localStorage.getItem('m_pw_'+d.me.nick);if(old&&old!==d.pw)return note('Пароль копии не совпадает с аккаунтом на этом телефоне');
-  me=d.me;chats=d.chats;localStorage.setItem('m_pw_'+me.nick,d.pw);save();location.reload()}catch(x){note('Не получилось прочитать копию')}};
+  me=d.me;chats=d.chats;if(d.kp)localStorage.setItem('m_kp_'+me.nick,JSON.stringify(d.kp));localStorage.setItem('m_pw_'+me.nick,d.pw);save();location.reload()}catch(x){note('Не получилось прочитать копию')}};
 navigator.storage&&navigator.storage.persist&&navigator.storage.persist();
-setInterval(()=>{if(cur)connect(cur)},7000);
+
 if(me){$('name').value=me.name;$('nick').value=me.nick;if(me.ava)$('pick').style.backgroundImage=`url("${me.ava}")`}
 show('login');
 </script>
