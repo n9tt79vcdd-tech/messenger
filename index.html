@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Мессенджер</title>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef2f6;--card:#fff;--ink:#14233b;--mute:#66758c;--line:#d9e0ea;--acc:#2f5bea;--on:#fff}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f1726;--card:#18233a;--ink:#e8eefb;--mute:#8d9bb5;--line:#27354f;--acc:#5b82ff}}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font:16px/1.4 Onest,system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+.screen{display:none;flex-direction:column;height:100dvh;max-width:600px;margin:auto;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.screen.on{display:flex}
+header,.bar{display:flex;gap:10px;align-items:center;padding:12px;background:var(--card)}
+h1{font-size:30px;font-weight:800}
+input{flex:1;min-width:0;font:inherit;padding:12px 16px;border-radius:22px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+button{font:inherit;font-weight:600;border:0;border-radius:22px;padding:12px 18px;background:var(--acc);color:var(--on)}
+button.ghost{background:none;color:var(--acc);padding:8px}
+.ava{width:46px;height:46px;border-radius:50%;background:var(--acc) center/cover;color:#fff;display:grid;place-items:center;font-weight:800;flex:none}
+#login{justify-content:center;gap:14px;padding:24px}
+#login input{flex:none}
+#pick{width:110px;height:110px;align-self:center;font-size:38px;cursor:pointer}
+p,small{color:var(--mute)}
+.list{flex:1;overflow:auto}
+.row{display:flex;gap:12px;padding:12px;border-bottom:1px solid var(--line);align-items:center;cursor:pointer}
+.row div:nth-child(2){flex:1;min-width:0}
+.row small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#msgs{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:6px}
+.m{max-width:80%;padding:9px 13px;border-radius:18px 18px 18px 4px;background:var(--card);white-space:pre-wrap;overflow-wrap:anywhere;align-self:flex-start}
+.m.me{align-self:flex-end;background:var(--acc);color:#fff;border-radius:18px 18px 4px 18px}
+.m span{font-size:11px;opacity:.7;margin-left:8px}
+[hidden]{display:none!important}
+#note{position:fixed;left:16px;right:16px;top:calc(env(safe-area-inset-top) + 80px);background:var(--ink);color:var(--bg);padding:12px;border-radius:14px;text-align:center}
+.empty{padding:32px;text-align:center;color:var(--mute)}
+</style>
+</head>
+<body>
+<div id="note" hidden></div>
+<section class="screen" id="login">
+  <h1>Мессенджер</h1>
+  <label class="ava" id="pick">+<input type="file" id="file" accept="image/*" hidden></label>
+  <input id="name" placeholder="Твоё имя" maxlength="30">
+  <input id="nick" placeholder="Ник латиницей, например sanya_07" maxlength="20" autocapitalize="none">
+  <input id="pass" type="password" placeholder="Пароль, от 6 символов" maxlength="64">
+  <button id="enter">Войти</button>
+  <p>Нажми на круг, чтобы поставить аватарку.</p>
+  <label class="row">Восстановить из копии<input type="file" id="restore" accept=".json,application/json" hidden></label>
+</section>
+<section class="screen" id="home">
+  <header><div class="ava" id="myAva"></div><div style="flex:1"><b id="myNick"></b><br><small id="status">Подключаюсь…</small></div><button class="ghost" id="out">Выйти</button></header>
+  <div class="bar"><input id="friend" placeholder="Ник друга" autocapitalize="none"><button id="add">Написать</button></div>
+  <div class="list" id="list"></div>
+  <button class="ghost" id="backup">Сохранить копию</button>
+</section>
+<section class="screen" id="chat">
+  <header><button class="ghost" id="back">Назад</button><div class="ava" id="chAva"></div><div><b id="chName"></b><br><small id="chState"></small></div><button class="ghost" id="keyBtn" style="margin-left:auto" hidden>Ключ</button></header>
+  <div id="msgs"></div>
+  <div class="bar" id="keybar" hidden><input id="key" type="password" placeholder="Ключ (пусто = бесплатный)" autocomplete="off"><button type="button" id="keySave">Сохранить</button></div>
+  <form class="bar" id="form"><input id="text" placeholder="Сообщение" autocomplete="off" maxlength="2000"><button>Отправить</button></form>
+</section>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
+<script>
+const $=id=>document.getElementById(id),PRE='msgr-v1-',BOT='e';
+let busy=false;
+let me=null,chats={},peer,cur=null,conns={},ava='';
+try{me=JSON.parse(localStorage.getItem('m_me'));if(me)chats=JSON.parse(localStorage.getItem('m_chats_'+me.nick))||{}}catch(e){}
+const save=()=>{try{localStorage.setItem('m_me',JSON.stringify(me));localStorage.setItem('m_chats_'+me.nick,JSON.stringify(chats))}catch(e){$('status').textContent='Память браузера недоступна или полна'}};
+const show=id=>document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));
+function paint(el,a,name){el.style.backgroundImage=a?`url("${a}")`:'';el.textContent=a?'':(name||'?')[0].toUpperCase()}
+const online=n=>n===BOT||(conns[n]&&conns[n].open);
+const chat=n=>chats[n]||(chats[n]={name:n,ava:'',msgs:[]});
+
+$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=c.height=128;const s=Math.min(i.width,i.height);c.getContext('2d').drawImage(i,(i.width-s)/2,(i.height-s)/2,s,s,0,0,128,128);ava=c.toDataURL('image/jpeg',.8);$('pick').style.backgroundImage=`url("${ava}")`;URL.revokeObjectURL(i.src)};i.src=URL.createObjectURL(f)};
+
+async function hash(t){
+  if(window.crypto&&crypto.subtle){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('')}
+  let h=2166136261;for(const c of t)h=Math.imul(h^c.charCodeAt(0),16777619);return 'f'+(h>>>0)}
+$('enter').onclick=async()=>{const name=$('name').value.trim(),nick=$('nick').value.trim().toLowerCase(),pass=$('pass').value;
+  if(!name||!/^[a-z0-9_]{3,20}$/.test(nick))return note('Введи имя и ник: 3–20 латинских букв, цифр или _');
+  if(pass.length<6)return note('Пароль должен быть от 6 символов');
+  const h=await hash(nick+':'+pass);let old=null;
+  try{old=localStorage.getItem('m_pw_'+nick)}catch(e){}
+  if(old&&old!==h)return note('Неверный пароль');
+  try{localStorage.setItem('m_pw_'+nick,h)}catch(e){}
+  me={name,nick,ava:ava||(me&&me.nick===nick?me.ava:'')};chats={};
+  try{chats=JSON.parse(localStorage.getItem('m_chats_'+nick))||{}}catch(e){}
+  $('pass').value='';save();start()};
+$('out').onclick=()=>location.reload();
+function start(){
+  paint($('myAva'),me.ava,me.name);$('myNick').textContent=me.name+' @'+me.nick;if(!chats[BOT]){chats[BOT]={name:'AI',ava:'',msgs:[]}}chats[BOT].name='AI';save();chats[BOT]&&chats[BOT].msgs.forEach(m=>{if(!m.me&&m.text&&m.text.includes('exceeded_limit'))m.text='Лимит Claude был исчерпан.'});show('home');render();setTimeout(sync,500);
+  if(!window.Peer){$('status').textContent='Нет интернета. Обнови страницу';return}
+  peer=new Peer(PRE+me.nick);
+  peer.on('open',()=>{$('status').textContent='В сети';Object.keys(chats).forEach(connect)});
+  peer.on('connection',c=>wire(c,c.peer.slice(PRE.length)));
+  peer.on('disconnected',()=>{$('status').textContent='Связь пропала, переподключаюсь…';setTimeout(()=>{if(!peer.destroyed&&peer.disconnected)peer.reconnect()},3000)});
+  peer.on('error',e=>{if(e.type==='unavailable-id'){$('status').textContent='Ник занят или открыт в другой вкладке';peer.destroy();setTimeout(start,8000)}});
+}
+function connect(n){if(n!==BOT&&peer&&peer.open&&!online(n))wire(peer.connect(PRE+n,{reliable:true}),n)}
+function wire(c,n){
+  if(n===BOT){c.close();return}
+  c.on('open',()=>{conns[n]=c;c.send({t:'hello',name:me.name,ava:me.ava,box:inbox(n)});if(chats[n])chats[n].msgs.filter(m=>m.me&&!m.ok).forEach(m=>c.send({t:'msg',id:m.id,text:m.text,time:m.time}));render()});
+  c.on('data',d=>handle(n,d,x=>c.send(x)));
+  c.on('close',()=>{if(conns[n]===c)delete conns[n];render()});
+}
+function inbox(n){const h=chat(n);if(!h.in){h.in='msgr-'+Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');save()}return h.in}
+function handle(n,d,reply){
+  if(!d)return;const h=chat(n);
+  if(d.t==='hello'){h.name=String(d.name).slice(0,30);h.ava=/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(d.ava)?d.ava:'';if(/^msgr-[a-f0-9]{32}$/.test(d.box))h.out=d.box}
+  if(d.t==='msg'){if(!h.msgs.some(m=>!m.me&&m.id===d.id)){h.msgs.push({id:d.id,text:String(d.text).slice(0,2000),time:+d.time,me:false});h.msgs.sort((x,y)=>x.time-y.time)}reply({t:'ack',id:d.id})}
+  if(d.t==='ack'){const m=h.msgs.find(m=>m.me&&m.id===d.id);if(m)m.ok=true}
+  save();render()}
+async function post(box,o){const body=JSON.stringify(o);if(new TextEncoder().encode(body).length>4000)return false;
+  try{return(await fetch('https://ntfy.sh/'+box,{method:'POST',body})).ok}catch(e){return false}}
+async function relay(n,m){const h=chats[n];if(!h.out||online(n)||m.sending)return;m.sending=true;
+  if(await post(h.out,{t:'msg',id:m.id,text:m.text,time:m.time}))m.sent=Date.now();delete m.sending;save();render()}
+let pulling=false;
+async function sync(){
+  if(!me||!$('login').matches(':not(.on)')||pulling)return;pulling=true;
+  const names=Object.keys(chats).filter(n=>chats[n].in);
+  try{if(names.length){
+    const r=await fetch('https://ntfy.sh/'+names.map(n=>chats[n].in).join(',')+'/json?poll=1&since=12h');
+    if(r.ok)for(const line of (await r.text()).split('\n')){try{const e=JSON.parse(line);if(e.event!=='message')continue;
+      const n=names.find(n=>chats[n].in===e.topic),d=JSON.parse(e.message);if(!n)continue;
+      const old=d.t==='msg'&&chats[n].msgs.some(m=>!m.me&&m.id===d.id);
+      handle(n,d,x=>{if(!old&&chats[n].out)post(chats[n].out,x)})}catch(e){}}
+  }}catch(e){}
+  for(const n in chats)for(const m of chats[n].msgs)if(n!==BOT&&m.me&&!m.ok&&(!m.sent||Date.now()-m.sent>432e5))await relay(n,m);
+  pulling=false}
+setInterval(sync,15000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
+function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt)e.textContent=txt;return e}
+function render(){
+  const L=$('list');L.textContent='';
+  const last=n=>chats[n].msgs.at(-1);
+  Object.keys(chats).sort((a,b)=>(last(b)?.time||0)-(last(a)?.time||0)).forEach(n=>{
+    const h=chats[n],r=el('div','row'),a=el('div','ava'),t=el('div');paint(a,h.ava,h.name);
+    t.append(el('b','',h.name),el('small','',last(n)?.text||'@'+n));
+    r.append(a,t,el('small','',online(n)?'в сети':''));r.onclick=()=>open_(n);L.append(r)});
+  if(!L.children.length)L.append(el('div','empty','Чатов пока нет. Впиши ник друга сверху и нажми «Написать».'));
+  if(!cur)return;
+  const h=chats[cur];paint($('chAva'),h.ava,h.name);$('chName').textContent=h.name;
+  $('chState').textContent=cur===BOT?(busy?'печатает…':'ИИ-бот'+(provider(getKey())?', '+provider(getKey()).name:'')):online(cur)?'в сети':h.out?'не в сети, сообщения дождутся до 12 часов':'не в сети, отправлю, когда встретитесь онлайн';
+  $('keyBtn').hidden=cur!==BOT||!!GROQ_KEY;
+  const M=$('msgs');M.textContent='';
+  h.msgs.forEach(m=>{const d=el('div','m'+(m.me?' me':''),m.text);d.append(el('span','',new Date(m.time).toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'})+(m.me?(m.ok?' ✓✓':m.sent?' ✓':' ⏳'):'')));M.append(d)});
+  M.scrollTop=M.scrollHeight;
+}
+function open_(n){cur=n;show('chat');connect(n);render()}
+$('add').onclick=()=>{const n=$('friend').value.trim().toLowerCase().replace('@','');if(!/^[a-z0-9_]{3,20}$/.test(n)||n===me.nick)return note('Проверь ник друга');$('friend').value='';chat(n);save();open_(n)};
+$('back').onclick=()=>{$('keybar').hidden=true;cur=null;show('home');render()};
+$('form').onsubmit=e=>{e.preventDefault();const text=$('text').value.trim();if(!text)return;
+  const m={id:Date.now()+'-'+Math.random().toString(36).slice(2),text,time:Date.now(),me:true};
+  if(cur===BOT){if(busy)return;m.ok=true}
+  chats[cur].msgs.push(m);$('text').value='';
+  if(cur===BOT){save();askBot();return}
+  if(online(cur))conns[cur].send({t:'msg',id:m.id,text,time:m.time});else{connect(cur);relay(cur,m)}
+  save();render()};
+const GROQ_KEY=''; // сюда вшивается ключ Groq (gsk_...)
+const getKey=()=>{if(GROQ_KEY)return GROQ_KEY;try{return localStorage.getItem('m_key')||''}catch(e){return''}};
+function askKey(){$('keybar').hidden=false;$('key').value=getKey();$('key').focus()}
+$('keySave').onclick=()=>{const k=$('key').value.trim();try{localStorage.setItem('m_key',k)}catch(e){return note('Здесь нельзя сохранить ключ. Открой сайт в Safari')}$('keybar').hidden=true;render();note('Ключ сохранён')};
+function note(t){const n=$('note');n.textContent=t;n.hidden=false;clearTimeout(n.t);n.t=setTimeout(()=>n.hidden=true,4000)}
+$('keyBtn').onclick=askKey;
+function provider(k){
+  if(!k)return{name:'бесплатный',url:'https://text.pollinations.ai/openai',model:'openai',key:''};
+  if(k.includes('|')){const [url,model,key]=k.split('|').map(x=>x.trim());return{name:model,url,model,key}}
+  const P=(name,url,model)=>({name,url,model,key:k});
+  if(k.startsWith('sk-ant-'))return{name:'Claude Sonnet 5.5',claude:true,url:'https://api.anthropic.com/v1/messages',model:'claude-sonnet-5-5',key:k};
+  if(k.startsWith('gsk_'))return P('Groq','https://api.groq.com/openai/v1/chat/completions','openai/gpt-oss-120b');
+  if(k.startsWith('sk-or-'))return P('OpenRouter','https://openrouter.ai/api/v1/chat/completions','openrouter/free');
+  if(/^(AIza|AQ\.)/.test(k))return P('Gemini','https://generativelanguage.googleapis.com/v1beta/openai/chat/completions','gemini-flash-latest');
+  if(k.startsWith('sk-'))return P('DeepSeek','https://api.deepseek.com/chat/completions','deepseek-flash');
+  return null}
+async function askBot(){
+  const h=chats[BOT];busy=true;render();
+  const hist=h.msgs.filter(m=>!m.err).slice(-20);while(hist.length&&!hist[0].me)hist.shift();
+  let text,err=false;
+  try{
+    const P=provider(getKey());if(!P)throw new Error('не узнал ключ. Для другого сервиса впиши: адрес|модель|ключ');
+    const system='Ты ИИ-бот по имени AI внутри мессенджера. Твоя модель: '+P.model+'. Отвечай коротко и дружелюбно, на языке собеседника, без markdown-разметки.';
+    const messages=hist.map(m=>({role:m.me?'user':'assistant',content:m.text}));
+    const r=await fetch(P.url,{method:'POST',
+      headers:P.claude?{'content-type':'application/json','x-api-key':P.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'}:{'content-type':'application/json',...(P.key?{authorization:'Bearer '+P.key}:{})},
+      body:JSON.stringify(P.claude?{model:P.model,max_tokens:4000,system,messages}:{model:P.model,messages:[{role:'system',content:system},...(P.key?messages:messages.slice(-6))]})});
+    const d=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(r.status===402?'бесплатный лимит: подожди 45 секунд и напиши ещё раз':r.status===429?'лимит запросов исчерпан, попробуй позже':r.status===401?'неверный ключ, нажми «Ключ»':d.error?.message||r.status);
+    text=(P.claude?d.content.filter(b=>b.type==='text').map(b=>b.text).join(''):d.choices?.[0]?.message?.content)||'Не получилось ответить, попробуй иначе.';
+  }catch(e){err=true;text=/exceeded_limit/.test(e.message)?'Лимит Claude исчерпан, попробуй позже.':'Ошибка: '+e.message.slice(0,150)}
+  h.msgs.push({text,time:Date.now(),me:false,err});busy=false;save();render();
+}
+$('backup').onclick=()=>{let pw='';try{pw=localStorage.getItem('m_pw_'+me.nick)}catch(e){}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({me,chats,pw})],{type:'application/json'}));a.download='messenger-copy.json';a.click()};
+$('restore').onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());
+  if(!/^[a-z0-9_]{3,20}$/.test(d.me.nick))throw 0;
+  const old=localStorage.getItem('m_pw_'+d.me.nick);if(old&&old!==d.pw)return note('Пароль копии не совпадает с аккаунтом на этом телефоне');
+  me=d.me;chats=d.chats;localStorage.setItem('m_pw_'+me.nick,d.pw);save();location.reload()}catch(x){note('Не получилось прочитать копию')}};
+navigator.storage&&navigator.storage.persist&&navigator.storage.persist();
+setInterval(()=>{if(cur)connect(cur)},7000);
+if(me){$('name').value=me.name;$('nick').value=me.nick;if(me.ava)$('pick').style.backgroundImage=`url("${me.ava}")`}
+show('login');
+</script>
+</body>
+</html>
