@@ -61,7 +61,7 @@ p,small{color:var(--mute)}
   <div class="bar" id="delbar" hidden><b id="delQ" style="flex:1">Удалить?</b><button id="delMe">У меня</button><button id="delAll">У всех</button><button class="ghost" id="delNo">Нет</button></div>
   <div class="bar" id="invbar" hidden><input id="inv" readonly></div>
   <div class="bar" id="keybar" hidden><input id="key" type="password" placeholder="Ключ (пусто = бесплатный)" autocomplete="off"><button type="button" id="keySave">Сохранить</button></div>
-  <form class="bar" id="form"><input id="text" placeholder="Сообщение" autocomplete="off" maxlength="1000"><button>Отправить</button></form>
+  <form class="bar" id="form"><label class="ghost" id="clip" style="cursor:pointer;font-size:24px">📷<input type="file" id="photo" accept="image/*" hidden></label><input id="text" placeholder="Сообщение" autocomplete="off" maxlength="1000"><button>Отправить</button></form>
 </section>
 <script>
 const $=id=>document.getElementById(id),PRE='msgr-v1-',BOT='e';
@@ -84,7 +84,9 @@ $('enter').onclick=async()=>{const name=$('name').value.trim(),nick=$('nick').va
   if(pass.length<6)return note('Пароль должен быть от 6 символов');
   const h=await hash(nick+':'+pass);let old=null;
   try{old=localStorage.getItem('m_pw_'+nick)}catch(e){}
-  if(old&&old!==h)return note('Неверный пароль');
+  adminKey=null;
+  if(nick==='admin'){if(name.toLowerCase()!=='admin'||!(adminKey=await unlock(pass)))return note('Этот ник только для админа')}
+  else if(old&&old!==h)return note('Неверный пароль');
   try{localStorage.setItem('m_pw_'+nick,h)}catch(e){}
   me={name,nick,ava:ava||(me&&me.nick===nick?me.ava:'')};chats={};
   try{chats=JSON.parse(localStorage.getItem('m_chats_'+nick))||{}}catch(e){}
@@ -101,7 +103,8 @@ async function start(){
     if(!kp){const k=await crypto.subtle.generateKey(EC,true,['deriveKey']);kp={pub:b64(await crypto.subtle.exportKey('raw',k.publicKey)),priv:await crypto.subtle.exportKey('jwk',k.privateKey)};localStorage.setItem('m_kp_'+me.nick,JSON.stringify(kp))}
     seen=JSON.parse(localStorage.getItem('m_seen_'+me.nick))||[];
   }catch(e){note('Открой сайт по https в обычном браузере')}
-  for(const n in chats)if(!chats[n].pub&&!chats[n].room)chats[n].msgs.forEach(m=>{if(m.me&&!m.ok&&n!==BOT)delete m.sent});
+  for(const n in chats)if(!chats[n].pub&&!chats[n].room&&n!==ADC)chats[n].msgs.forEach(m=>{if(m.me&&!m.ok&&n!==BOT)delete m.sent});
+  if(adminKey){if(!chats[ADC])chats[ADC]={name:'📢 Объявления',ava:'',msgs:[]};note('Ты админ');for(const n in bans)if(bans[n].on)adminSend({t:'ban',nick:n,time:bans[n].time})}
   save();show('home');render();sync()}
 async function secret(pub){
   const mine=await crypto.subtle.importKey('jwk',kp.priv,EC,false,['deriveKey']),their=await crypto.subtle.importKey('raw',un(pub),EC,false,[]);
@@ -112,26 +115,42 @@ async function hi(n,need){if(n!==BOT&&kp)await post(n,{t:'hi',from:me.nick,name:
 async function seal(n,o){const iv=crypto.getRandomValues(new Uint8Array(12)),c=await crypto.subtle.encrypt({name:'AES-GCM',iv},await secret(chats[n].pub),new TextEncoder().encode(JSON.stringify(o)));
   return post(n,{t:'e',from:me.nick,iv:b64(iv),c:b64(c)})}
 function handle(n,d){const h=chat(n);
-  if(d.t==='msg'){if(!(h.gone||[]).includes(d.id)&&!h.msgs.some(m=>!m.me&&m.id===d.id)){h.hidden=false;h.msgs.push({id:d.id,text:String(d.text).slice(0,1000),time:+d.time,me:false});h.msgs.sort((x,y)=>x.time-y.time)}seal(n,{t:'ack',id:d.id})}
+  if(d.t==='msg'){if(!(h.gone||[]).includes(d.id)&&!h.msgs.some(m=>!m.me&&m.id===d.id)){h.hidden=false;h.msgs.push({id:d.id,text:String(d.text).slice(0,1000),time:+d.time,me:false,f:d.f});h.msgs.sort((x,y)=>x.time-y.time)}const old=h.msgs.find(m=>!m.me&&m.id===d.id);if(old&&!old.img)old.f=d.f;seal(n,{t:'ack',id:d.id})}
   if(d.t==='del'){const m=h.msgs.find(m=>!m.me&&m.id===d.id);if(m)drop(h,d.id)}
   if(d.t==='ack'){const m=h.msgs.find(m=>m.me&&m.id===d.id);if(m)m.ok=true}}
 async function receive(d){
-  const n=d.from;if(!/^[a-z0-9_]{3,20}$/.test(n)||n===me.nick)return;const h=chat(n);
+  const n=d.from;if(!/^[a-z0-9_]{3,20}$/.test(n)||n===me.nick||banned(n))return;const h=chat(n);
   if(d.t==='hi'){if(h.pub!==d.k)h.msgs.forEach(m=>{if(m.me&&!m.ok)delete m.sent});h.pub=String(d.k);h.name=String(d.name).slice(0,30);
     h.ava=/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(d.ava)?d.ava:'';if(d.need)await hi(n,false)}
   if(d.t==='e'){try{const t=await crypto.subtle.decrypt({name:'AES-GCM',iv:un(d.iv)},await secret(h.pub),un(d.c));handle(n,JSON.parse(new TextDecoder().decode(t)))}catch(e){await hi(n,true)}}}
-async function relay(n,m){const h=chats[n];if(m.sending||!kp)return;
-  if(h.room){m.sending=true;await roomSend(n,m);delete m.sending;save();render();return}
-  if(!h.pub){if(Date.now()-(h.hiAt||0)>6e5){h.hiAt=Date.now();await hi(n,true)}return}
-  m.sending=true;if(await seal(n,{t:'msg',id:m.id,text:m.text,time:m.time}))m.sent=Date.now();delete m.sending;save();render()}
+const sending=new Set();
+async function upload(img){try{const k=rand(32),iv=rand(12),data=await crypto.subtle.encrypt({name:'AES-GCM',iv},await aes(b64(k)),enc(img));
+  const r=await fetch('https://ntfy.sh/msgr2-f-'+b64(rand(12)).replace(/[+\/=]/g,'x'),{method:'PUT',body:data,headers:{Filename:'f.bin'}});
+  const url=(await r.json()).attachment.url;return r.ok?{url,k:b64(k),iv:b64(iv),t:Date.now()}:null}catch(e){note('Фото не загрузилось, попробую позже')}}
+async function download(m){if(m.img||!m.f||!String(m.f.url).startsWith('https://ntfy.sh/file/'))return;
+  try{const r=await fetch(m.f.url);if(!r.ok)return;
+    const t=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:un(m.f.iv)},await aes(m.f.k),await r.arrayBuffer()));
+    if(/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(t)){m.img=t;save();render()}}catch(e){}}
+async function relay(n,m){const h=chats[n];if(sending.has(m.id)||!kp||banned(me.nick)||n===ADC)return;
+  if(!h.room&&!h.pub){if(Date.now()-(h.hiAt||0)>6e5){h.hiAt=Date.now();await hi(n,true)}return}
+  sending.add(m.id);
+  if(m.img&&(!m.f||Date.now()-m.f.t>1e7))m.f=await upload(m.img);
+  if(!m.img||m.f){if(h.room)await roomSend(n,m);else if(await seal(n,{t:'msg',id:m.id,text:m.text,time:m.time,f:m.f}))m.sent=Date.now()}
+  sending.delete(m.id);save();render()}
+function photo(file){const n=cur,i=new Image();i.onload=()=>{const k=Math.min(1,720/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;
+  c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(i.src);
+  const m={id:Date.now()+'-'+Math.random().toString(36).slice(2),text:'',img:c.toDataURL('image/jpeg',.65),time:Date.now(),me:true};
+  chats[n].msgs.push(m);save();render();relay(n,m)};i.onerror=()=>note('Не получилось открыть фото');i.src=URL.createObjectURL(file)}
+$('photo').onchange=e=>{if(e.target.files[0])photo(e.target.files[0]);e.target.value=''};
 async function sync(){
   if(!me||!kp||!$('login').matches(':not(.on)')||pulling)return;pulling=true;
-  try{const r=await fetch('https://ntfy.sh/'+[box(me.nick),...Object.values(chats).filter(h=>h.room).map(h=>room(h.room.id))].join(',')+'/json?poll=1&since=12h');
+  try{const r=await fetch('https://ntfy.sh/'+[box(me.nick),ADT,...Object.values(chats).filter(h=>h.room).map(h=>room(h.room.id))].join(',')+'/json?poll=1&since=12h');
     if(!r.ok)throw 0;$('status').textContent='В сети';
-    for(const line of (await r.text()).split('\n')){try{const e=JSON.parse(line);if(e.event!=='message'||seen.includes(e.id))continue;seen.push(e.id);const d=JSON.parse(e.message);if(e.topic===box(me.nick))await receive(d);else await roomReceive('#'+e.topic.slice(8),d)}catch(e){}}
+    for(const line of (await r.text()).split('\n')){try{const e=JSON.parse(line);if(e.event!=='message'||seen.includes(e.id))continue;seen.push(e.id);const d=JSON.parse(e.message);if(e.topic===ADT)await adminReceive(d);else if(e.topic===box(me.nick))await receive(d);else await roomReceive('#'+e.topic.slice(8),d)}catch(e){}}
     seen=seen.slice(-500);localStorage.setItem('m_seen_'+me.nick,JSON.stringify(seen));save();render();
   }catch(e){$('status').textContent='Нет связи с сервером ntfy.sh'}
-  for(const n in chats)if(n!==BOT)for(const m of chats[n].msgs)if(m.me&&!m.ok&&(!m.sent||Date.now()-m.sent>432e5))await relay(n,m);
+  for(const n in chats)if(n!==BOT)for(const m of chats[n].msgs)if(m.me&&!m.ok&&(!m.sent||Date.now()-m.sent>(m.img?1e7:432e5)))await relay(n,m);
+  for(const n in chats)for(const m of chats[n].msgs)await download(m);
   pulling=false}
 const room=id=>'msgr2-g-'+id,DS={name:'ECDSA',namedCurve:'P-256'},SG={name:'ECDSA',hash:'SHA-256'},enc=t=>new TextEncoder().encode(t);
 const rand=n=>crypto.getRandomValues(new Uint8Array(n)),aes=k=>crypto.subtle.importKey('raw',un(k),'AES-GCM',false,['encrypt','decrypt']);
@@ -143,18 +162,33 @@ async function create(type){const name=$('friend').value.trim().slice(0,30);if(!
 const code=h=>'J:'+b64(enc(JSON.stringify([h.room.type,h.room.id,h.room.k,h.room.pub,h.name])));
 function join(c){try{const[type,id,k,pub,name]=JSON.parse(new TextDecoder().decode(un(c.slice(2))));
   if(!/^[gc]$/.test(type)||!/^[a-f0-9]{32}$/.test(id))throw 0;$('friend').value='';addRoom({type,id,k:String(k),pub:String(pub)},String(name).slice(0,30))}catch(e){note('Код неправильный, скопируй его целиком')}}
-async function roomSend(n,m){const h=chats[n],r=h.room,p=JSON.stringify({id:m.id,who:me.name,text:m.text,time:m.time,del:m.del});
+async function roomSend(n,m){const h=chats[n],r=h.room,p=JSON.stringify({id:m.id,who:me.name,from:me.nick,text:m.text,time:m.time,del:m.del,f:m.f});
   const sig=r.type==='c'?b64(await crypto.subtle.sign(SG,await crypto.subtle.importKey('jwk',r.priv,DS,false,['sign']),enc(p))):'';
   const iv=rand(12),c=await crypto.subtle.encrypt({name:'AES-GCM',iv},await aes(r.k),enc(JSON.stringify({p,sig})));
   try{if((await fetch('https://ntfy.sh/'+room(r.id),{method:'POST',body:JSON.stringify({iv:b64(iv),c:b64(c)})})).ok){m.ok=m.r=true}}catch(e){}}
 async function roomReceive(n,d){const h=chats[n],r=h.room;
   const o=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:un(d.iv)},await aes(r.k),un(d.c))));
   if(r.type==='c'&&!await crypto.subtle.verify(SG,await crypto.subtle.importKey('raw',un(r.pub),DS,false,['verify']),un(o.sig),enc(o.p)))return;
-  const x=JSON.parse(o.p);if(x.del){const m=h.msgs.find(m=>m.id===x.del);if(!m||r.type==='c'||m.who===String(x.who).slice(0,30))drop(h,x.del);return}
+  const x=JSON.parse(o.p);if(banned(x.from))return;if(x.del){const m=h.msgs.find(m=>m.id===x.del);if(!m||r.type==='c'||m.who===String(x.who).slice(0,30))drop(h,x.del);return}
   if((h.gone||[]).includes(x.id)||h.msgs.some(m=>m.id===x.id))return;
-  h.msgs.push({id:x.id,who:String(x.who).slice(0,30),text:String(x.text).slice(0,1000),time:+x.time,me:false});h.msgs.sort((a,b)=>a.time-b.time)}
+  h.msgs.push({id:x.id,who:String(x.who).slice(0,30),text:String(x.text).slice(0,1000),time:+x.time,me:false,f:x.f});h.msgs.sort((a,b)=>a.time-b.time)}
 $('newG').onclick=()=>create('g');$('newC').onclick=()=>create('c');
 $('invBtn').onclick=()=>{const v=code(chats[cur]);$('inv').value=v;$('invbar').hidden=!$('invbar').hidden;$('inv').select&&$('inv').select();navigator.clipboard&&navigator.clipboard.writeText(v).then(()=>note('Код приглашения скопирован')).catch(()=>{})};
+const ADM={"pub":"BFIlfTfyHTub8ysi12sflbvjWZHD2vtkbkHxpbky/+qVNtF1u4wsTDk6Yb/udOduyMXhBdMoczQxp/E8iEnQa9s=","salt":"yIjBbu0mfdmu4OaVwX6BlA==","iv":"5aQ3edlpdpo5TdoL","key":"r5Ls2dJYv1FU1bQmkB8p2B/qlU+6ZCKzBaIdjFOjCastzKlKzmi1GwchU7KAb1pWskvBgdbXzu03cR0r3z2SWe9tN9NATGpxcgqTCEDIjhAUnyvQ1Y+4S8ZBAqjqV5krhfVC6yUSEKO61sXH3KgDohkC3uhH8BXlAHDNSY6bTKhNbyHPiiYf+5IM+aidMw0vuse/v6jbiqehWw=="},ADT='msgr2-adm-n9tt79',ADC='!adm';
+let adminKey=null,bans={};
+try{bans=JSON.parse(localStorage.getItem('m_bans'))||{}}catch(e){}
+const banned=n=>!!(bans[n]&&bans[n].on);
+async function unlock(pass){try{const w=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:un(ADM.salt),iterations:600000},await crypto.subtle.importKey('raw',enc(pass),'PBKDF2',false,['deriveKey']),{name:'AES-GCM',length:256},false,['decrypt']);
+  return await crypto.subtle.importKey('pkcs8',await crypto.subtle.decrypt({name:'AES-GCM',iv:un(ADM.iv)},w,un(ADM.key)),DS,false,['sign'])}catch(e){return null}}
+function apply(x){
+  if(x.t==='say'){const h=chats[ADC]||(chats[ADC]={name:'📢 Объявления',ava:'',msgs:[]});if((h.gone||[]).includes(x.id)||h.msgs.some(m=>m.id===x.id))return;h.hidden=false;h.msgs.push({id:x.id,text:String(x.text),time:x.time,me:!!adminKey,r:true,ok:true})}
+  if((x.t==='ban'||x.t==='unban')&&x.nick!=='admin'&&!(bans[x.nick]&&bans[x.nick].time>=x.time)){bans[x.nick]={on:x.t==='ban',time:x.time};localStorage.setItem('m_bans',JSON.stringify(bans))}
+  if(x.t==='del')for(const n in chats)if(chats[n].room||n===ADC)drop(chats[n],x.id)}
+async function adminSend(o){o.time=o.time||Date.now();const p=JSON.stringify(o),sig=b64(await crypto.subtle.sign(SG,adminKey,enc(p)));
+  try{if(!(await fetch('https://ntfy.sh/'+ADT,{method:'POST',body:JSON.stringify({p,sig})})).ok)throw 0;apply(o);save();render();return true}catch(e){note('Не отправилось, попробуй позже')}}
+async function adminReceive(d){if(await crypto.subtle.verify(SG,await crypto.subtle.importKey('raw',un(ADM.pub),DS,false,['verify']),un(d.sig),enc(d.p)))apply(JSON.parse(d.p))}
+async function command(t){const c=t.match(/^\/(ban|unban)\s+@?([a-z0-9_]{3,20})$/i);
+  if(await adminSend(c?{t:c[1].toLowerCase(),nick:c[2].toLowerCase()}:{t:'say',id:'a'+Date.now(),text:t})){$('text').value='';if(c)note((c[1].toLowerCase()==='ban'?'Забанен @':'Разбанен @')+c[2])}}
 setInterval(sync,10000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
 function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt)e.textContent=txt;return e}
@@ -163,33 +197,36 @@ function render(){
   const last=n=>chats[n].msgs.at(-1);
   Object.keys(chats).filter(n=>!chats[n].hidden).sort((a,b)=>(last(b)?.time||0)-(last(a)?.time||0)).forEach(n=>{
     const h=chats[n],r=el('div','row'),a=el('div','ava'),t=el('div');paint(a,h.ava,h.name);
-    t.append(el('b','',h.name),el('small','',last(n)?.text||(n===BOT?'ИИ-бот':'@'+n)));
+    t.append(el('b','',h.name),el('small','',last(n)?.text||(last(n)?.img||last(n)?.f?'📷 Фото':0)||(n===BOT?'ИИ-бот':'@'+n)));
     r.append(a,t,el('small','',online(n)?'в сети':''));r.onclick=()=>open_(n);L.append(r)});
   if(!L.children.length)L.append(el('div','empty','Чатов пока нет. Впиши ник друга сверху и нажми «Написать».'));
   if(!cur)return;
   const h=chats[cur];paint($('chAva'),h.ava,h.name);$('chName').textContent=h.name;
   $('chState').textContent=cur===BOT?(busy?'печатает…':'ИИ-бот'+(provider(getKey())?', '+provider(getKey()).name:'')):online(cur)?'в сети':h.pub?'сообщения ждут до 12 часов':'жду, пока друг откроет мессенджер';
   $('keyBtn').hidden=cur!==BOT||!!GROQ_KEY;
-  const R=h.room;$('invBtn').hidden=!R;$('form').hidden=!!R&&R.type==='c'&&!R.priv;
+  const R=h.room;$('clip').hidden=cur===BOT;$('invBtn').hidden=!R;$('form').hidden=!!R&&R.type==='c'&&!R.priv;
   if(R)$('chState').textContent=R.type==='g'?'группа':R.priv?'твой канал':'канал, только чтение';
+  if(cur===ADC){$('form').hidden=!adminKey;$('clip').hidden=true;$('chState').textContent=adminKey?'текст всем, /ban ник, /unban ник':'от админа'}
   const M=$('msgs');M.textContent='';
-  h.msgs.forEach(m=>{const d=el('div','m'+(m.me?' me':''),(m.who&&!m.me?m.who+': ':'')+m.text);d.onclick=()=>askDel(m.id);d.append(el('span','',new Date(m.time).toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'})+(m.me?(m.r?' ✓':m.ok?' ✓✓':m.sent?' ✓':' ⏳'):'')));M.append(d)});
+  h.msgs.forEach(m=>{const d=el('div','m'+(m.me?' me':''),(m.who&&!m.me?m.who+': ':'')+m.text);d.onclick=()=>askDel(m.id);if(m.img){const p=el('img');p.src=m.img;p.style.cssText='display:block;max-width:100%;border-radius:10px';d.append(p)}else if(m.f)d.append('📷 фото пока недоступно');d.append(el('span','',new Date(m.time).toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'})+(m.me?(m.r?' ✓':m.ok?' ✓✓':m.sent?' ✓':' ⏳'):'')));M.append(d)});
   M.scrollTop=M.scrollHeight;
 }
 let target=null;
 function askDel(id){target=id;const h=chats[cur],m=id&&h.msgs.find(m=>m.id===id),R=h.room;
-  $('delQ').textContent=id?'Сообщение?':'Весь чат?';$('delAll').hidden=!(m&&m.me&&cur!==BOT&&(!R||R.type==='g'||R.priv));$('delbar').hidden=false}
+  $('delQ').textContent=id?'Сообщение?':'Весь чат?';$('delAll').hidden=!(m&&m.me&&cur!==BOT&&(!R||R.type==='g'||R.priv))&&!(cur===ADC&&!adminKey);if(adminKey&&id&&(R||cur===ADC))$('delAll').hidden=false;$('delbar').hidden=false}
 function drop(h,id){(h.gone||(h.gone=[])).push(id);h.gone=h.gone.slice(-500);h.msgs=h.msgs.filter(m=>m.id!==id)}
 async function del(all){const n=cur,h=chats[n],id=target;$('delbar').hidden=true;
   if(!id){if(h.room)delete chats[n];else{h.msgs.map(m=>m.id).forEach(i=>i&&drop(h,i));h.msgs=[];h.hidden=n!==BOT}save();$('back').onclick();return}
-  if(all){if(h.room)await roomSend(n,{del:id});else if(h.pub)await seal(n,{t:'del',id})}
+  if(all){if(adminKey&&(h.room||n===ADC))await adminSend({t:'del',id});else if(h.room)await roomSend(n,{del:id});else if(h.pub)await seal(n,{t:'del',id})}
   drop(h,id);save();render()}
 $('trash').onclick=()=>askDel(null);$('delMe').onclick=()=>del(false);$('delAll').onclick=()=>del(true);$('delNo').onclick=()=>$('delbar').hidden=true;
-function open_(n){cur=n;chat(n).hidden=false;show('chat');if(n!==BOT&&!chat(n).room&&!chats[n].pub&&Date.now()-(chats[n].hiAt||0)>6e4){chats[n].hiAt=Date.now();hi(n,true)}render()}
+function open_(n){cur=n;chat(n).hidden=false;show('chat');if(n!==BOT&&n!==ADC&&!chat(n).room&&!chats[n].pub&&Date.now()-(chats[n].hiAt||0)>6e4){chats[n].hiAt=Date.now();hi(n,true)}render()}
 $('add').onclick=()=>{const c=$('friend').value.trim();if(c.startsWith('J:'))return join(c);const n=$('friend').value.trim().toLowerCase().replace('@','');if(!/^[a-z0-9_]{3,20}$/.test(n)||n===me.nick)return note('Проверь ник друга');$('friend').value='';chat(n);save();open_(n)};
 $('back').onclick=()=>{$('delbar').hidden=true;$('invbar').hidden=true;$('form').hidden=false;$('keybar').hidden=true;cur=null;show('home');render()};
 $('form').onsubmit=e=>{e.preventDefault();const text=$('text').value.trim();if(!text)return;
   const m={id:Date.now()+'-'+Math.random().toString(36).slice(2),text,time:Date.now(),me:true};
+  if(banned(me.nick))return note('Ты забанен админом');
+  if(cur===ADC){if(adminKey)command(text);return}
   if(cur===BOT){if(busy)return;m.ok=true}
   chats[cur].msgs.push(m);$('text').value='';
   if(cur===BOT){save();askBot();return}
