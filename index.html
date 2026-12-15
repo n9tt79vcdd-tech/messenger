@@ -152,7 +152,7 @@ async function cloud(url,o){
     keys.forEach(id=>lines.push(JSON.stringify({event:'message',id,topic:t,message:d[id]})));
     if(keys.length)try{localStorage.setItem(k,keys[keys.length-1])}catch(e){}}));
   return ok(lines.join('\n'))}
-globalThis.fetch=(u,o)=>String(u).startsWith('https://ntfy.sh/')?cloud(String(u),o):net(u,o);
+// Firebase отключён: используется ntfy.sh
 let me=null,chats={},peer,cur=null,conns={},ava='';
 try{me=JSON.parse(localStorage.getItem('m_me'));if(me)chats=JSON.parse(localStorage.getItem('m_chats_'+me.nick))||{}}catch(e){}
 const save=()=>{try{localStorage.setItem('m_me',JSON.stringify(me));localStorage.setItem('m_chats_'+me.nick,JSON.stringify(chats))}catch(e){$('status').textContent='Память браузера недоступна или полна'}};
