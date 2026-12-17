@@ -111,11 +111,43 @@ header .back .ic{width:26px;height:26px}
 #cbtns button.off{background:#fff;color:#0b1620}
 #cbtns .ok{background:#2fb344}#cbtns .no{background:#e0443e}#cbtns .no .ic{transform:rotate(135deg)}
 #cbtns .ic{width:28px;height:28px}
+.gift{position:relative;overflow:hidden}.big{display:inline-block;font-size:40px;will-change:transform;cursor:pointer}
+@keyframes bounce{0%,100%{transform:translateY(0) scale(1,1)}40%{transform:translateY(-14px) scale(.95,1.05)}60%{transform:translateY(0) scale(1.08,.92)}}
+@keyframes wiggle{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg) translateY(-4px)}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+@keyframes sway{0%,100%{transform:rotate(-6deg) scale(1)}50%{transform:rotate(6deg) scale(1.08);filter:drop-shadow(0 0 8px #ffb347)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes glow{0%,100%{filter:drop-shadow(0 0 3px #fff)}50%{filter:drop-shadow(0 0 14px #c8b5ff)}}
+@keyframes beat{0%,100%{transform:scale(1) rotate(0)}25%{transform:scale(1.15) rotate(-6deg)}75%{transform:scale(1.15) rotate(6deg)}}
+@keyframes drive{0%,100%{transform:translateX(-8px)}50%{transform:translateX(8px)}}
+@keyframes pop{0%,100%{transform:scale(1) rotate(0)}30%{transform:scale(1.25) rotate(-10deg)}60%{transform:scale(.95) rotate(8deg)}}
+@keyframes spinY{to{transform:rotateY(360deg)}}
+@keyframes shine{to{transform:translateX(120%)}}
+@keyframes fly{0%{transform:translate(0,0) scale(.3) rotate(0);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1) rotate(var(--rot));opacity:0}}
+.a0{animation:bounce 1.1s infinite}.a1{animation:wiggle 1.4s ease-in-out infinite}.a2{animation:pulse 1.6s ease-in-out infinite}.a3{animation:sway 2s ease-in-out infinite}
+.a4{animation:float 2.6s ease-in-out infinite,glow 2.6s ease-in-out infinite}.a5{animation:beat 1s ease-in-out infinite}.a6{animation:drive 1.6s ease-in-out infinite}
+.a7{animation:pop 1.3s ease-in-out infinite}.a8{animation:spinY 3s linear infinite,glow 3s ease-in-out infinite}.a9{animation:pulse 1.8s ease-in-out infinite}
+.gift.rare::after{content:'';position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.45) 50%,transparent 70%);transform:translateX(-120%);animation:shine 3s infinite;pointer-events:none}
+.burst{position:fixed;inset:0;pointer-events:none;z-index:99;display:grid;place-items:center}.burst span{position:absolute;animation:fly 1.8s ease-out forwards}
+@media (prefers-reduced-motion:reduce){.big,.gift::after{animation:none!important}}
+.stories{display:flex;gap:12px;overflow-x:auto;padding:8px 12px;background:var(--card);flex:none}.story{flex:none;text-align:center;width:66px;font-size:11px;cursor:pointer;color:var(--ink)}
+.story .ava{width:56px;height:56px;margin:4px auto;box-shadow:0 0 0 3px var(--acc),0 0 0 5px var(--card)}.story.add .ava{box-shadow:none;border:2px dashed var(--acc);background:none;color:var(--acc)}
+#scomp,#sview{position:fixed;inset:0;z-index:60;background:#000;color:#fff;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}#scomp[hidden],#sview[hidden]{display:none}
+#scomp img,#sshow{flex:1;min-height:0;width:100%;object-fit:contain}#scomp input{margin:8px;flex:none}
+#sbar{display:flex;gap:4px;padding:8px 10px}#sbar i{flex:1;height:3px;background:rgba(255,255,255,.35);border-radius:2px}#sbar i.on{background:#fff}
+#shead{padding:4px 12px;font-weight:700}#scaption{padding:10px 14px;text-align:center}#sact{display:flex;justify-content:center;gap:10px;padding:8px}
+.badge.mute{background:var(--mute)}.mutei{opacity:.6;margin-left:4px}
+#cScr.on{background:#2bb673}
+#calls .tabs button[data-tab=calls]{color:var(--acc)}
+.fcard{display:flex;align-items:center;gap:10px;min-width:200px}.ficon{font-size:28px}.fcard small{display:block;opacity:.7}.fcard button{margin-left:auto;padding:6px 12px;min-height:34px}
 </style>
 </head>
 <body>
 <div id="note" hidden></div>
-<div id="callui" hidden><video id="rv" autoplay playsinline></video><video id="lv" autoplay muted playsinline hidden></video><div id="cinfo"><b id="cname"></b><small id="cstat"></small></div><div id="cbtns"><button type="button" id="cMute" aria-label="Микрофон"><svg class="ic" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg></button><button type="button" id="cCam" aria-label="Камера" hidden><svg class="ic" viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg></button><button type="button" id="cAcc" class="ok" aria-label="Ответить" hidden><svg class="ic" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></button><button type="button" id="cEnd" class="no" aria-label="Завершить"><svg class="ic" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></button></div></div>
+<div id="scomp" hidden><img id="simg" alt=""><input id="scap" maxlength="120" placeholder="Подпись (необязательно)"><div class="bar"><button id="spub">Опубликовать</button><button class="ghost" id="sno">Отмена</button></div></div>
+<div id="sview" hidden><div id="sbar"></div><div id="shead"></div><img id="sshow" alt=""><div id="scaption"></div><div id="sact"></div></div>
+<input type="file" id="sfile" accept="image/*" hidden><input type="file" id="bgfile" accept="image/*" hidden>
+<div id="callui" hidden><video id="rv" autoplay playsinline></video><video id="lv" autoplay muted playsinline hidden></video><div id="cinfo"><b id="cname"></b><small id="cstat"></small></div><div id="cbtns"><button type="button" id="cMute" aria-label="Микрофон"><svg class="ic" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg></button><button type="button" id="cScr" aria-label="Демонстрация экрана" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></button><button type="button" id="cCam" aria-label="Камера" hidden><svg class="ic" viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg></button><button type="button" id="cAcc" class="ok" aria-label="Ответить" hidden><svg class="ic" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></button><button type="button" id="cEnd" class="no" aria-label="Завершить"><svg class="ic" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></button></div></div>
 <section class="screen" id="login">
   <h1>Terrogram</h1>
   <label class="ava" id="pick">+<input type="file" id="file" accept="image/*" hidden></label>
@@ -130,11 +162,17 @@ header .back .ic{width:26px;height:26px}
   <header><div class="ava" id="myAva"></div><div style="flex:1"><b id="myNick"></b><br><small id="status">Подключаюсь…</small></div></header>
   <div class="bar"><input id="friend" placeholder="Ник или код" autocapitalize="none"><button id="add">Написать</button></div>
   <div class="bar"><button id="newG" style="flex:1">Новая группа</button><button id="newC" style="flex:1">Новый канал</button></div>
+  <div id="stories" class="stories"></div>
+  <div id="folders" class="chips" style="padding:4px 12px;background:var(--card)"></div>
   <div style="display:flex;padding:8px 10px"><input id="find" placeholder="🔍 Поиск"></div>
   <div class="list" id="list"></div>
   
   <button id="fab" aria-label="Новый чат"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></button>
-  <nav class="tabs"><button type="button" data-tab="home"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Чаты</button><button type="button" data-tab="store"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>Магазин</button><button type="button" data-tab="profile"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Профиль</button></nav>
+  <nav class="tabs"><button type="button" data-tab="home"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Чаты</button><button type="button" data-tab="calls"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>Звонки</button><button type="button" data-tab="store"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>Магазин</button><button type="button" data-tab="profile"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Профиль</button></nav>
+</section>
+<section class="screen" id="calls">
+  <header><b style="font-size:18px">Звонки</b></header><div class="list" id="clist"></div>
+  <nav class="tabs"><button type="button" data-tab="home"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Чаты</button><button type="button" data-tab="calls"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>Звонки</button><button type="button" data-tab="store"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>Магазин</button><button type="button" data-tab="profile"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Профиль</button></nav>
 </section>
 <section class="screen" id="profile">
   <div class="phead" id="phead"><div class="ava" id="pbig"></div><b id="ptitle"></b><small id="pnick"></small><label class="plink">Выбрать фото<input type="file" id="pava" accept="image/*" hidden></label></div>
@@ -149,17 +187,17 @@ header .back .ic{width:26px;height:26px}
     <button class="ghost" id="backup">Сохранить копию</button>
     <button class="ghost" id="out" style="color:#e0443e">Выйти</button>
   </div>
-  <nav class="tabs"><button type="button" data-tab="home"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Чаты</button><button type="button" data-tab="store"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>Магазин</button><button type="button" data-tab="profile"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Профиль</button></nav>
+  <nav class="tabs"><button type="button" data-tab="home"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Чаты</button><button type="button" data-tab="calls"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>Звонки</button><button type="button" data-tab="store"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>Магазин</button><button type="button" data-tab="profile"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Профиль</button></nav>
 </section>
 <section class="screen" id="store">
   <header><b style="font-size:18px">🛍 Магазин подарков</b><b id="bal2" style="margin-left:auto"></b></header>
   <div class="pbody"><small>Нажми на подарок, чтобы купить. Звёзды выдаёт админ, а купленное лежит в «Профиле».</small><div id="cats" class="chips"></div><button type="button" class="ghost" id="sortb"></button><div id="shop" class="grid"></div></div>
-  <nav class="tabs"><button type="button" data-tab="home"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Чаты</button><button type="button" data-tab="store"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>Магазин</button><button type="button" data-tab="profile"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Профиль</button></nav>
+  <nav class="tabs"><button type="button" data-tab="home"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Чаты</button><button type="button" data-tab="calls"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>Звонки</button><button type="button" data-tab="store"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>Магазин</button><button type="button" data-tab="profile"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Профиль</button></nav>
 </section>
 <section class="screen" id="fprof">
   <header><button class="ghost back" id="fback" aria-label="Назад"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg></button><b>Профиль</b></header>
   <div class="phead" id="fhead"><div class="ava" id="fava"></div><b id="fname"></b><small id="fnick"></small></div>
-  <div class="pbody"><small>О себе</small><div id="fbio"></div><button id="fwrite">Написать</button><b>Подарки</b><div id="fgifts" class="grid"></div><button class="ghost" id="fblock" style="color:#e0443e">Заблокировать</button></div>
+  <div class="pbody"><small>О себе</small><div id="fbio"></div><button id="fwrite">Написать</button><button class="ghost" id="fmute"></button><b>Подарки</b><div id="fgifts" class="grid"></div><button class="ghost" id="fblock" style="color:#e0443e">Заблокировать</button></div>
 </section>
 <section class="screen" id="chat">
   <header><button class="ghost back" id="back" aria-label="Назад"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg></button><div class="ava" id="chAva"></div><div><b id="chName"></b><br><small id="chState"></small></div><button class="ghost" id="callA" aria-label="Позвонить" style="margin-left:auto"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></button><button class="ghost" id="callV" aria-label="Видеозвонок"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg></button><button class="ghost" id="trash" aria-label="Удалить чат"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button><button class="ghost" id="invBtn" hidden>Код</button><button class="ghost" id="keyBtn" hidden>Ключ</button></header>
@@ -174,8 +212,8 @@ header .back .ic{width:26px;height:26px}
   <div class="bar" id="recbar" hidden><b style="flex:1;color:#e0443e">● Запись, до 30 сек</b><button id="recSend">Отправить</button><button class="ghost" id="recNo">Отмена</button></div>
   <div class="bar" id="delbar" hidden><b id="delQ" style="flex:1">Удалить?</b><button id="delMe">У меня</button><button id="delAll">У всех</button><button class="ghost" id="delNo">Нет</button></div>
   <div class="bar" id="invbar" hidden style="flex-wrap:wrap"><input id="inv" readonly><div id="qr" style="background:#fff;padding:10px;margin:auto"></div></div>
-  <div class="bar" id="keybar" hidden><input id="key" type="password" placeholder="Ключ (пусто = бесплатный)" autocomplete="off"><button type="button" id="keySave">Сохранить</button></div>
-  <form class="bar" id="form"><label class="ghost" id="clip" style="cursor:pointer"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg><input type="file" id="photo" accept="image/*,video/*" hidden></label><button type="button" class="mini" id="mic" aria-label="Голосовое"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg></button><button type="button" class="mini" id="round" aria-label="Кружок"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3.5"/></svg></button><button type="button" class="mini" id="stk" aria-label="Стикеры"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg></button><input id="text" placeholder="Сообщение" autocomplete="off" maxlength="1000"><button aria-label="Отправить"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button></form>
+  <div class="bar" id="keybar" hidden><input id="key" type="password" placeholder="Ключ Groq (gsk_...)" autocomplete="off"><button type="button" id="keySave">Сохранить</button></div>
+  <form class="bar" id="form"><label class="ghost" id="clip" style="cursor:pointer"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg><input type="file" id="photo" accept="*/*" hidden></label><button type="button" class="mini" id="mic" aria-label="Голосовое"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg></button><button type="button" class="mini" id="round" aria-label="Кружок"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3.5"/></svg></button><button type="button" class="mini" id="stk" aria-label="Стикеры"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg></button><input id="text" placeholder="Сообщение" autocomplete="off" maxlength="1000"><button aria-label="Отправить"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button></form>
 </section>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
@@ -232,7 +270,7 @@ function thumb(){return new Promise(res=>{if(!me.ava)return res('');const i=new 
 async function hi(n,need){if(n!==BOT&&kp)await post(n,{t:'hi',from:me.nick,name:me.name,bio:me.bio||'',gifts:wallet().gifts.slice(-10).map(g=>({e:g.e,num:g.num,hue:g.hue,x:g.x})),show:wallet().gifts.find(g=>g.id===wallet().show),bg:myBg(),ava:await thumb(),k:kp.pub,need})}
 async function seal(n,o){const iv=crypto.getRandomValues(new Uint8Array(12)),c=await crypto.subtle.encrypt({name:'AES-GCM',iv},await secret(chats[n].pub),new TextEncoder().encode(JSON.stringify(o)));
   return post(n,{t:'e',from:me.nick,iv:b64(iv),c:b64(c)})}
-function handle(n,d){const h=chat(n);if(d.t==='call'){callSignal(n,d);return}
+function handle(n,d){const h=chat(n);if(d.t==='call'){callSignal(n,d);return}if(d.t==='story'){gotStory(n,d);return}
   if(d.t==='msg'){if(!(h.gone||[]).includes(d.id)&&!h.msgs.some(m=>!m.me&&m.id===d.id)){h.hidden=false;h.msgs.push({id:d.id,text:String(d.text).slice(0,1000),time:+d.time,me:false,f:d.f,re:d.re,g:okGift(d.g)?d.g:undefined,tr:d.tr});receiveGift(d.g);onTrade(n,d.tr);if(d.ad)acceptAdmin(d.ad);h.msgs.sort((x,y)=>x.time-y.time)}const old=h.msgs.find(m=>!m.me&&m.id===d.id);if(old&&!old.img)old.f=d.f;seal(n,{t:'ack',id:d.id})}
   if(d.t==='del'){const m=h.msgs.find(m=>!m.me&&m.id===d.id);if(m)drop(h,d.id)}
   if(d.t==='edit'){const m=h.msgs.find(m=>!m.me&&m.id===d.id);if(m){m.text=String(d.x).slice(0,1000);m.ed=1}}
@@ -248,17 +286,31 @@ const sending=new Set();
 async function upload(bytes,extra){try{const k=rand(32),iv=rand(12),data=await crypto.subtle.encrypt({name:'AES-GCM',iv},await aes(b64(k)),bytes);
   const r=await fetch('https://ntfy.sh/msgr2-f-'+b64(rand(12)).replace(/[+\/=]/g,'x'),{method:'PUT',body:data,headers:{Filename:'f.bin'}});
   const url=(await r.json()).attachment.url;return r.ok?{url,k:b64(k),iv:b64(iv),t:Date.now(),...extra}:null}catch(e){note('Файл не загрузился, попробую позже')}}
-async function download(m){if(m.img||m.kind||!m.f||!String(m.f.url).startsWith('https://ntfy.sh/file/'))return;
+async function download(m){if(m.img||m.kind||!m.f||!String(m.f.url).startsWith('https://ntfy.sh/file/'))return;if(m.f.kind==='file')return getFile(m);
   try{const r=await fetch(m.f.url);if(!r.ok)return;
     const bytes=await crypto.subtle.decrypt({name:'AES-GCM',iv:un(m.f.iv)},await aes(m.f.k),await r.arrayBuffer());
     if(m.f.kind){if(!/^(voice|circle|video)$/.test(m.f.kind)||!/^(audio|video)\/[\w.+-]+/.test(m.f.mime))return;await store(m.id,new Blob([bytes],{type:m.f.mime}));m.kind=m.f.kind;save();render();return}
     const t=new TextDecoder().decode(bytes);
     if(/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(t)){m.img=t;save();render()}}catch(e){}}
+const safeName=x=>String(x||'').replace(/[\u0000-\u001f\\/:*?"<>|]/g,'_').slice(0,80)||'файл';
+const fmtSize=b=>b<1024?b+' Б':b<1048576?Math.round(b/1024)+' КБ':(b/1048576).toFixed(1)+' МБ';
+async function uploadFile(blob,extra){const C=15e5,parts=[];for(let i=0;i<blob.size;i+=C){const p=await upload(await blob.slice(i,i+C).arrayBuffer());if(!p)return null;parts.push({url:p.url,k:p.k,iv:p.iv})}
+  return{...parts[0],parts,kind:'file',t:Date.now(),...extra}}
+async function sendFile(n,file){if(!file.size)return note('Файл пустой');if(file.size>8e6)return note('Файл больше 8 МБ: бесплатный сервер столько не принимает');
+  const m={id:Date.now()+'-'+Math.random().toString(36).slice(2),text:'',kind:'file',fname:safeName(file.name),fsize:file.size,time:Date.now(),me:true};
+  try{await store(m.id,new Blob([file],{type:'application/octet-stream'}))}catch(e){return note('Браузер не даёт сохранить файл')}chats[n].msgs.push(m);save();render();relay(n,m)}
+async function getFile(m){const f=m.f;if(Date.now()-m.time>116e5)return;const P=f.parts;
+  if(!Array.isArray(P)||P.length<1||P.length>8||!P.every(x=>String(x.url).startsWith('https://ntfy.sh/file/')&&typeof x.k==='string'&&typeof x.iv==='string'))return;
+  try{const out=[];let total=0;for(const x of P){const r=await fetch(x.url);if(!r.ok)return;const b=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:un(x.iv)},await aes(x.k),await r.arrayBuffer()));total+=b.length;if(total>9e6)return;out.push(b)}
+    await store(m.id,new Blob(out,{type:'application/octet-stream'}));m.kind='file';m.fname=safeName(f.name);m.fsize=Math.min(+f.size||total,total);save();render()}catch(e){}}
+function fileCard(m){const d=el('div','fcard'),i=el('div','ficon','📎'),t=el('div');t.append(el('b','',m.fname||'файл'),el('small','',fmtSize(m.fsize||0)));
+  const b=el('button','',''+'Скачать');b.type='button';b.onclick=async e=>{e.stopPropagation();try{const bl=await store(m.id);if(!bl)return note('Файл ещё не загружен');const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=m.fname||'файл';document.body.append(a);a.click();setTimeout(()=>{a.remove()},500)}catch(x){note('Не получилось сохранить файл')}};
+  d.append(i,t,b);return d}
 async function relay(n,m){const h=chats[n];if(n===SAVED){m.ok=m.r=true;save();render();return}if(sending.has(m.id)||!kp||banned(me.nick)||n===ADC)return;
   if(!h.room&&!h.pub){if(Date.now()-(h.hiAt||0)>6e5){h.hiAt=Date.now();await hi(n,true)}return}
   sending.add(m.id);
   if((m.img||m.kind)&&(!m.f||Date.now()-m.f.t>6048e5)){const b=m.kind&&await store(m.id);
-    m.f=m.img?await upload(enc(m.img)):b?await upload(await b.arrayBuffer(),{kind:m.kind,mime:b.type}):null}
+    m.f=m.img?await upload(enc(m.img)):b?(m.kind==='file'?await uploadFile(b,{name:m.fname,size:m.fsize}):await upload(await b.arrayBuffer(),{kind:m.kind,mime:b.type})):null}
   if(!(m.img||m.kind)||m.f){if(h.room)await roomSend(n,m);else if(await seal(n,{t:'msg',id:m.id,text:m.text,time:m.time,f:m.f,re:m.re,g:m.g,tr:m.tr,ad:m.ad}))m.sent=Date.now()}
   sending.delete(m.id);save();render()}
 const idb=new Promise((res,rej)=>{try{const q=indexedDB.open('terrogram',1);q.onupgradeneeded=()=>q.result.createObjectStore('m');q.onsuccess=()=>res(q.result);q.onerror=rej}catch(e){rej(e)}});idb.catch(()=>{});
@@ -282,7 +334,7 @@ async function record(kind){if(rec)return;const n=cur,circle=kind==='circle';
   }catch(e){rec=null;note('Нет доступа к микрофону или камере. Открой сайт в Safari и разреши')}}
 $('mic').onclick=()=>record('voice');$('round').onclick=()=>record('circle');
 $('recSend').onclick=()=>rec&&rec.stop();$('recNo').onclick=()=>{if(rec){rec.cancel=true;rec.stop()}};
-function photo(file){if(file.type.startsWith('video/'))return sendMedia(cur,'video',file);const n=cur,i=new Image();i.onload=()=>{const k=Math.min(1,720/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;
+function photo(file){if(file.type.startsWith('video/'))return sendMedia(cur,'video',file);if(!file.type.startsWith('image/'))return sendFile(cur,file);const n=cur,i=new Image();i.onload=()=>{const k=Math.min(1,720/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;
   c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(i.src);
   const m={id:Date.now()+'-'+Math.random().toString(36).slice(2),text:'',img:c.toDataURL('image/jpeg',.65),time:Date.now(),me:true};
   chats[n].msgs.push(m);save();render();relay(n,m)};i.onerror=()=>note('Не получилось открыть фото');i.src=URL.createObjectURL(file)}
@@ -357,12 +409,12 @@ setInterval(sync,10000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){sync();streamAC&&streamAC.abort()}});
 function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt)e.textContent=txt;return e}
 function render(){
-  if(viewing)friend(viewing);$('myNick').textContent=me.name+' @'+me.nick+tag(me.nick);notify();const L=$('list');L.textContent='';
+  if(viewing)friend(viewing);renderStories();renderFolders();$('myNick').textContent=me.name+' @'+me.nick+tag(me.nick);notify();const L=$('list');L.textContent='';
   const last=n=>chats[n].msgs.at(-1);
-  Object.keys(chats).filter(n=>!chats[n].hidden).filter(n=>{const q=($('find').value||'').toLowerCase();return !q||chats[n].name.toLowerCase().includes(q)||chats[n].msgs.some(m=>(m.text||'').toLowerCase().includes(q))}).sort((a,b)=>(chats[b].pin?1:0)-(chats[a].pin?1:0)||(last(b)?.time||0)-(last(a)?.time||0)).forEach(n=>{
+  Object.keys(chats).filter(n=>!chats[n].hidden).filter(n=>{const q=($('find').value||'').toLowerCase();if(!inFolder(n,chats[n]))return false;return !q||chats[n].name.toLowerCase().includes(q)||chats[n].msgs.some(m=>(m.text||'').toLowerCase().includes(q))}).sort((a,b)=>(chats[b].pin?1:0)-(chats[a].pin?1:0)||(last(b)?.time||0)-(last(a)?.time||0)).forEach(n=>{
     const h=chats[n],r=el('div','row'),a=el('div','ava'),t=el('div');paint(a,h.ava,h.name);
-    t.append(el('b','',h.name+tag(n)),el('small','',(h.draft?'Черновик: '+h.draft:0)||last(n)?.text||(last(n)?.kind?{voice:'🎤 Голосовое',circle:'⭕ Кружок',video:'🎬 Видео'}[last(n).kind]:0)||(last(n)?.img||last(n)?.f?'📎 Файл':0)||(n===BOT?'ИИ-бот':'@'+n)));
-    const u=unread(h),pin=el('small','pin','📌');pin.style.opacity=h.pin?1:.25;pin.onclick=e=>{e.stopPropagation();h.pin=!h.pin;save();render()};r.append(a,t);if(u)r.append(el('b','badge',String(u)));r.append(pin);r.onclick=()=>open_(n);L.append(r)});
+    t.append(el('b','',h.name+tag(n)),el('small','',(h.draft?'Черновик: '+h.draft:0)||last(n)?.text||(last(n)?.kind?{voice:'🎤 Голосовое',circle:'⭕ Кружок',video:'🎬 Видео',file:'📎 Файл'}[last(n).kind]:0)||(last(n)?.img||last(n)?.f?'📎 Файл':0)||(n===BOT?'ИИ-бот':'@'+n)));
+    const u=unread(h),pin=el('small','pin','📌');pin.style.opacity=h.pin?1:.25;pin.onclick=e=>{e.stopPropagation();h.pin=!h.pin;save();render()};r.append(a,t);if(u)r.append(el('b','badge'+(h.mute?' mute':''),String(u)));if(h.mute)r.append(el('small','mutei','🔕'));r.append(pin);r.onclick=()=>open_(n);L.append(r)});
   if(!L.children.length)L.append(el('div','empty','Чатов пока нет. Нажми ✎ внизу.'));
   if(!cur)return;
   const h=chats[cur];paint($('chAva'),h.ava,h.name);$('chName').textContent=h.name+tag(cur);
@@ -375,7 +427,7 @@ function render(){
   if(!R&&cur!==BOT&&cur!==ADC&&h.seen)$('chState').textContent=ago(h.seen);
   if(cmt){$('chState').textContent='💬 Комментарии';$('form').hidden=false}
   const M=$('msgs');M.textContent='';
-  (cmt?(h.com&&h.com[cmt]||[]):h.msgs).forEach(m=>{const d=el('div','m'+(m.me?' me':''),(m.who&&!m.me?m.who+': ':'')+m.text);if(ST.includes(m.text))d.classList.add('st');if(m.text.startsWith('/poll '))poll(d,m);if(m.ed)d.append(el('small','',' изм.'));tradeUI(d,m);decorate(d,m);if(R&&R.type==='c'&&!cmt&&(h.com?.[m.id]||[]).length)d.append(el('div','rx','💬 '+h.com[m.id].length));d.onclick=cmt?null:()=>actions(m.id);if(okGift(m.g))d.append(card(m.g));if(m.img){const p=el('img');p.src=m.img;p.style.cssText='display:block;max-width:100%;border-radius:10px';d.append(p)}else if(m.kind)d.append(player(m));else if(m.f)d.append('📎 файл пока недоступен');d.append(el('span','',new Date(m.time).toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'})+(m.me?(m.r?' ✓':m.ok?' ✓✓':m.sent?' ✓':' ⏳'):'')));M.append(d)});
+  (cmt?(h.com&&h.com[cmt]||[]):h.msgs).forEach(m=>{const d=el('div','m'+(m.me?' me':''),(m.who&&!m.me?m.who+': ':'')+m.text);if(ST.includes(m.text))d.classList.add('st');if(m.text.startsWith('/poll '))poll(d,m);if(m.ed)d.append(el('small','',' изм.'));tradeUI(d,m);decorate(d,m);if(R&&R.type==='c'&&!cmt&&(h.com?.[m.id]||[]).length)d.append(el('div','rx','💬 '+h.com[m.id].length));d.onclick=cmt?null:()=>actions(m.id);if(okGift(m.g))d.append(card(m.g));if(m.img){const p=el('img');p.src=m.img;p.style.cssText='display:block;max-width:100%;border-radius:10px';d.append(p)}else if(m.kind==='file')d.append(fileCard(m));else if(m.kind)d.append(player(m));else if(m.f)d.append('📎 файл пока недоступен');d.append(el('span','',new Date(m.time).toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'})+(m.me?(m.r?' ✓':m.ok?' ✓✓':m.sent?' ✓':' ⏳'):'')));M.append(d)});
   M.scrollTop=M.scrollHeight;
 }
 let target=null;
@@ -392,7 +444,7 @@ const unread=h=>h.msgs.filter(m=>!m.me&&!m.read).length;
 document.addEventListener('click',()=>{try{ac||(ac=new AudioContext());ac.resume()}catch(e){}});
 function beep(){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;g.gain.value=.08;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.15)}
 function notify(){if(cur&&chats[cur]&&!document.hidden)chats[cur].msgs.forEach(m=>{if(!m.me)m.read=true});
-  const u=Object.values(chats).reduce((a,h)=>a+unread(h),0);if(lastUn!==null&&u>lastUn)beep();lastUn=u;document.title=(u?'('+u+') ':'')+'Terrogram'}
+  const u=Object.values(chats).filter(h=>!h.mute).reduce((a,h)=>a+unread(h),0);if(lastUn!==null&&u>lastUn)beep();lastUn=u;document.title=(u?'('+u+') ':'')+'Terrogram'}
 function decorate(d,m){if(m.re){const q=el('div','q',String(m.re.who).slice(0,30)+': '+String(m.re.text).slice(0,80));d.prepend(q)}
   const r=Object.values(m.rx||{}).filter(x=>EM.includes(x));if(r.length)d.append(el('div','rx',r.join(' ')))}
 const closeAct=()=>{$('act').hidden=$('fwdbar').hidden=true};
@@ -407,33 +459,39 @@ $('reply').onclick=()=>{const m=chats[cur].msgs.find(m=>m.id===sel);closeAct();i
 $('repNo').onclick=()=>{if(editing)$('text').value='';editing=null;replying=null;$('repbar').hidden=true};
 $('forward').onclick=()=>{$('act').hidden=true;const S=$('fwd');S.textContent='';for(const n in chats){const R=chats[n].room;if(n!==ADC&&n!==BOT&&!chats[n].hidden&&!(R&&R.type==='c'&&!R.priv)){const o=el('option','',chats[n].name);o.value=n;S.append(o)}}$('fwdbar').hidden=false};
 $('fwdGo').onclick=async()=>{const n=$('fwd').value,m=chats[cur].msgs.find(m=>m.id===sel);closeAct();if(!n||!m)return;
-  const c={id:Date.now()+'-'+Math.random().toString(36).slice(2),text:m.text,img:m.img,kind:m.kind,time:Date.now(),me:true};
+  const c={id:Date.now()+'-'+Math.random().toString(36).slice(2),text:m.text,img:m.img,kind:m.kind,fname:m.fname,fsize:m.fsize,time:Date.now(),me:true};
   if(m.kind){const b=await store(m.id);if(!b)return note('Файл ещё не загружен');await store(c.id,b)}
   chats[n].msgs.push(c);save();render();relay(n,c);note('Переслано')};
 $('del').onclick=()=>{$('act').hidden=true;askDel(sel)};$('actNo').onclick=$('fwdNo').onclick=closeAct;
 $('find').oninput=()=>render();
 function profile(){$('pname').value=me.name;$('pbio').value=me.bio||'';$('turn').value=localStorage.getItem('m_turn')||'';$('ptitle').textContent=me.name;$('pnick').textContent='@'+me.nick;paint($('pbig'),me.ava,me.name);shop();paintHead('phead',myBg());show('profile')}
 $('myAva').onclick=profile;
-document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{if(b.dataset.tab==='profile')profile();else if(b.dataset.tab==='store'){shop();show('store')}else{show('home');render()}});
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{if(b.dataset.tab==='profile')profile();else if(b.dataset.tab==='store'){shop();show('store')}else if(b.dataset.tab==='calls'){callsScreen();show('calls')}else{show('home');render()}});
 $('pava').onchange=e=>{const f=e.target.files[0];if(!f)return;const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=c.height=128;const k=Math.min(i.width,i.height);c.getContext('2d').drawImage(i,(i.width-k)/2,(i.height-k)/2,k,k,0,0,128,128);me.ava=c.toDataURL('image/jpeg',.8);URL.revokeObjectURL(i.src);paint($('myAva'),me.ava,me.name);paint($('pbig'),me.ava,me.name);save()};i.src=URL.createObjectURL(f)};
 $('psave').onclick=()=>{try{localStorage.setItem('m_turn',$('turn').value.trim())}catch(e){}me.name=$('pname').value.trim().slice(0,30)||me.name;me.bio=$('pbio').value.trim().slice(0,70);$('ptitle').textContent=me.name;save();paint($('myAva'),me.ava,me.name);$('myNick').textContent=me.name+' @'+me.nick;for(const n in chats)if(chats[n].pub)hi(n,false);note('Сохранено')};
-function wall(c){const M=$('msgs');if(M.style)M.style.backgroundColor=c}
-for(const [n,c] of [['Обычные',''],['Мята','#2f6b5e'],['Сирень','#5b4a7a'],['Песок','#8a7350']]){const b=el('button','ghost',n);b.type='button';b.onclick=()=>{try{localStorage.setItem('m_bg',c)}catch(e){}wall(c)};$('walls').append(b)}
+const bgImg=()=>{try{return localStorage.getItem('m_bgimg')||''}catch(e){return''}};
+function wall(c){const M=$('msgs');if(!M.style)return;const im=bgImg();M.style.backgroundColor=c;M.style.backgroundImage=im?`url("${im}")`:'';M.style.backgroundSize=im?'cover':'';M.style.backgroundPosition=im?'center':''}
+for(const [n,c] of [['Обычные',''],['Мята','#2f6b5e'],['Сирень','#5b4a7a'],['Песок','#8a7350']]){const b=el('button','ghost',n);b.type='button';b.onclick=()=>{try{localStorage.setItem('m_bg',c);localStorage.removeItem('m_bgimg')}catch(e){}wall(c)};$('walls').append(b)}
+{const gb=el('button','ghost','Фото из галереи');gb.type='button';gb.onclick=()=>$('bgfile').click();$('walls').append(gb)}
+$('bgfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const d=await shrink(f,1200);localStorage.setItem('m_bgimg',d);wall(localStorage.getItem('m_bg')||'');note('Обои установлены')}catch(x){note('Не получилось: фото слишком большое для памяти браузера')}};
 try{wall(localStorage.getItem('m_bg')||'')}catch(e){}
 const SHOP=[['🧸','Мишка',15],['🌹','Роза',25],['🚀','Ракета',50],['🐸','Жаба',75],['💎','Кристалл',100],['👑','Корона',250],['🦄','Единорог',300],['🐉','Дракончик',400],['🍕','Вечная пицца',35],['🎸','Гитара',60],['🛸','НЛО',120],['🦁','Лев',180],['⚡','Молния',90],['🍀','Клевер удачи',45],['🌋','Вулкан',220],['🏆','Кубок',500],['🎈','Шарик',10],['🍩','Пончик',20],['🎲','Кубик',30],['🎯','Мишень',40],['🦋','Бабочка',55],['🧊','Лёд',65],['🌈','Радуга',80],['🔥','Огонь',95],['🐼','Панда',110],['🐺','Волк',130],['🐙','Осьминог',140],['🌙','Луна',150],['🦅','Орёл',170],['🎩','Цилиндр',190],['🔮','Шар судьбы',260],['☄️','Комета',320],['🧿','Амулет',350],['🪐','Планета',450],['🗽','Статуя',600],['🐲','Дракон-босс',700],['⚾','Бейсбольный мяч',1000],['🏈','Мяч для американского футбола',1000],['🏀','Баскетбольный мяч',1000],['⚽','Футбольный мяч',1000],['🥎','Софтбольный мяч',1000],['🎾','Теннисный мяч',1000],['🏐','Волейбольный мяч',1000],['🏉','Мяч для регби',1000],['🐶','Пёс',10],['🐱','Кот',10],['🐭','Мышка',15],['🐹','Хомяк',15],['🐰','Кролик',20],['🐻','Медведь',20],['🐨','Коала',25],['🐯','Тигр',25],['🐮','Корова',30],['🐷','Поросёнок',30],['🐵','Обезьяна',35],['🐔','Курица',35],['🐧','Пингвин',40],['🐦','Птичка',40],['🐤','Цыплёнок',45],['🦆','Утка',45],['🦉','Сова',50],['🐴','Конь',50],['🐝','Пчела',55],['🐞','Божья коровка',55],['🐜','Муравей',60],['🐢','Черепаха',60],['🐍','Змея',65],['🦎','Ящерица',65],['🦖','Динозавр',75],['🐬','Дельфин',75],['🐟','Рыбка',80],['🐠','Тропическая рыбка',80],['🦈','Акула',90],['🐘','Слон',90],['🦒','Жираф',95],['🦓','Зебра',95],['🐪','Верблюд',100],['🦘','Кенгуру',100],['🦔','Ёжик',110],['🦦','Выдра',110],['🦥','Ленивец',120],['🍎','Яблоко',120],['🍌','Банан',130],['🍉','Арбуз',130],['🍇','Виноград',140],['🍓','Клубника',140],['🍒','Вишня',150],['🍑','Персик',150],['🍍','Ананас',170],['🥑','Авокадо',170],['🍔','Бургер',180],['🍟','Картошка фри',180],['🌭','Хот-дог',190],['🌮','Тако',190],['🍣','Суши',220],['🍦','Мороженое',220],['🍰','Торт',250],['🍪','Печенье',250],['🍫','Шоколад',260],['🍿','Попкорн',260],['☕','Кофе',300],['🥤','Стакан',300],['🎂','Именинный торт',320],['🎀','Бант',320],['🎊','Конфетти',350],['🎉','Хлопушка',350],['🎵','Нота',400],['🎤','Микрофон',400],['🎧','Наушники',450],['🎬','Хлопушка кино',450],['🎮','Геймпад',500],['🚗','Машина',500],['🚕','Такси',600],['🚲','Велосипед',600],['🛵','Скутер',700],['🚁','Вертолёт',700],['🎱','Бильярдный шар',1000],['🏓','Пинг-понг',1000]];
 const wallet=()=>{try{const w=JSON.parse(localStorage.getItem('m_w_'+me.nick));if(w)return w}catch(e){}return{got:{},spent:0,gifts:[]}};
 const setW=w=>{try{localStorage.setItem('m_w_'+me.nick,JSON.stringify(w))}catch(e){}};
 const balance=w=>adminKey?Infinity:Object.values(w.got).reduce((a,b)=>a+b,0)-w.spent;
 const okGift=g=>g&&SHOP.some(x=>x[0]===g.e)&&Number.isInteger(g.num)&&Number.isInteger(g.hue);
+function celebrate(e){try{if(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;const L=document.createElement('div');L.className='burst';
+  for(let i=0;i<24;i++){const p=document.createElement('span'),a=Math.random()*6.283,r=90+Math.random()*140;p.textContent=e;p.style.cssText=`--dx:${Math.cos(a)*r}px;--dy:${Math.sin(a)*r-60}px;--rot:${Math.random()*720-360}deg;animation-delay:${Math.random()*.25}s;font-size:${22+Math.random()*22}px`;L.append(p)}
+  document.body.append(L);setTimeout(()=>L.remove(),2300)}catch(x){}}
 function card(g){const d=el('div','gift');d.style.background=`linear-gradient(135deg,hsl(${g.hue%360} 70% 45%),hsl(${(g.hue+70)%360} 70% 30%))`;
-  d.append(el('div','big',g.e),el('b','',SHOP.find(x=>x[0]===g.e)[1]),el('small','','#'+g.num));if(g.x===4){d.append(el('b','x4',' ×4'));d.style.boxShadow='0 0 0 3px #ffcc33'}return d}
+  const ci=Object.keys(CATS).indexOf(catOf(g.e)),B=el('div','big a'+(ci<0?9:ci),g.e);B.style.animationDelay=(-Math.random()*2).toFixed(2)+'s';B.onclick=e=>{e.stopPropagation();celebrate(g.e)};if(rare(g))d.classList.add('rare');d.append(B,el('b','',SHOP.find(x=>x[0]===g.e)[1]),el('small','','#'+g.num));if(g.x===4){d.append(el('b','x4',' ×4'));d.style.boxShadow='0 0 0 3px #ffcc33'}return d}
 let sortDesc=false,shopCat='Все';
 const CATS={'Мячи':'⚾🏈🏀⚽🥎🎾🏐🏉🎱🏓','Животные':'🧸🐸🦁🦋🐼🐺🐙🦅🐶🐱🐭🐹🐰🐻🐨🐯🐮🐷🐵🐔🐧🐦🐤🦆🦉🐴🐝🐞🐜🐢🐍🦎🦖🐬🐟🐠🦈🐘🦒🦓🐪🦘🦔🦦🦥','Еда':'🍕🍩🍎🍌🍉🍇🍓🍒🍑🍍🥑🍔🍟🌭🌮🍣🍦🍰🍪🍫🍿☕🥤','Природа':'🌹🍀🌋⚡🧊🌈🔥','Космос и магия':'🚀🦄🐉🛸🔮🧿🪐☄️🌙🐲','Музыка и игры':'🎸🎵🎤🎧🎬🎮🎲🎯','Транспорт':'🚗🚕🚲🛵🚁','Праздник':'🎈🎊🎉🎀🎂🎩','Ценности':'💎👑🏆🗽'};
 const catOf=e=>{for(const[k,v]of Object.entries(CATS))if(v.includes(e))return k;return'Особые'};
 function shop(){const w=wallet(),b=balance(w);$('bal').textContent=$('bal2').textContent='⭐ '+(b===Infinity?'∞ (админ)':b);
   const C=$('cats');C.textContent='';['Все',...Object.keys(CATS),'Особые'].forEach(c=>{const n=c==='Все'?SHOP.length:SHOP.filter(g=>catOf(g[0])===c).length;if(!n)return;const b=el('button','chip'+(c===shopCat?' on':''),c+' '+n);b.type='button';b.onclick=()=>{shopCat=c;shop()};C.append(b)});
   $('shop').textContent='';$('sortb').textContent=sortDesc?'Сначала дорогие ↓':'Сначала дешёвые ↑';SHOP.filter(g=>shopCat==='Все'||catOf(g[0])===shopCat).sort((a,b)=>sortDesc?b[2]-a[2]:a[2]-b[2]).forEach(([e,name,price])=>{const x=el('button','shopi',e+' '+name+' · '+price+'⭐');x.type='button';x.onclick=()=>{const w=wallet();if(balance(w)<price)return note('Не хватает звёзд. Их выдаёт админ');
-    const max=SHOP.find(x=>x[0]===e)[3];if(max&&!adminKey&&w.gifts.some(g=>g.e===e))return note('Лимитированный: один на человека');if(!adminKey)w.spent+=price;w.gifts.push({id:'g'+Date.now(),e,num:1+crypto.getRandomValues(new Uint16Array(1))[0]%(SHOP.find(x=>x[0]===e)[3]||9999),hue:crypto.getRandomValues(new Uint16Array(1))[0]%360});logw(w,'Купил '+name+' за '+price+' ⭐');setW(w);shop();note('Куплено: '+name)};$('shop').append(x)});
+    const max=SHOP.find(x=>x[0]===e)[3];if(max&&!adminKey&&w.gifts.some(g=>g.e===e))return note('Лимитированный: один на человека');if(!adminKey)w.spent+=price;w.gifts.push({id:'g'+Date.now(),e,num:1+crypto.getRandomValues(new Uint16Array(1))[0]%(SHOP.find(x=>x[0]===e)[3]||9999),hue:crypto.getRandomValues(new Uint16Array(1))[0]%360});logw(w,'Купил '+name+' за '+price+' ⭐');setW(w);shop();celebrate(e);note('Куплено: '+name)};$('shop').append(x)});
   const H=$('hist');H.textContent='';(w.log||[]).forEach(l=>H.append(el('div','',new Date(l.d).toLocaleDateString('ru')+' · '+l.t)));
   $('mine').textContent='';w.gifts.forEach(g=>{if(!okGift(g))return;const c=card(g),x=el('button','','Подарить');x.type='button';x.onclick=()=>give(g.id);c.append(x,sure('Обменять','Отдать в обмен?',()=>offer(g.id)));const v=el('button','',w.show===g.id?'Убрать с витрины':'На витрину');v.type='button';v.onclick=()=>{const w=wallet();w.show=w.show===g.id?'':g.id;setW(w);shop();for(const n in chats)if(chats[n].pub)hi(n,false)};c.append(v);if(rare(g)){const f=el('button','',w.bg===g.id?'Убрать фон':'Фоном профиля');f.type='button';f.onclick=()=>{const w=wallet();w.bg=w.bg===g.id?'':g.id;setW(w);shop();paintHead('phead',myBg());for(const n in chats)if(chats[n].pub)hi(n,false)};c.append(f)}if(!g.x)c.append(sure('Рулетка +3','Может сгореть! Ещё раз',()=>upgrade(g.id)));c.append(sure('Продать '+worth(g)+'⭐','Точно продать?',()=>sell(g.id)));$('mine').append(c)})}
 function give(id){const n=$('gnick').value.trim().toLowerCase().replace('@',''),h=chats[n];if(!h||!h.pub||h.room)return note('Впиши ник друга, с которым уже есть переписка');
@@ -442,7 +500,7 @@ function give(id){const n=$('gnick').value.trim().toLowerCase().replace('@',''),
 const worth=g=>Math.floor(SHOP.find(x=>x[0]===g.e)[2]*0.5);
 function upgrade(id){const w=wallet(),g=w.gifts.find(g=>g.id===id);if(!g||g.x)return;
   const win=crypto.getRandomValues(new Uint32Array(1))[0]%9===0;logw(w,(win?'Рулетка: +3 подарка ':'Сгорел в рулетке: ')+label(g));
-  if(win)for(let i=0;i<3;i++)w.gifts.push({id:'g'+Date.now()+i,e:g.e,num:1+crypto.getRandomValues(new Uint16Array(1))[0]%(SHOP.find(x=>x[0]===g.e)[3]||9999),hue:crypto.getRandomValues(new Uint16Array(1))[0]%360});else w.gifts=w.gifts.filter(x=>x!==g);setW(w);shop();note(win?'🎉 Повезло! Ещё 3 таких же подарка':'Не повезло. Подарок сгорел')}
+  if(win)for(let i=0;i<3;i++)w.gifts.push({id:'g'+Date.now()+i,e:g.e,num:1+crypto.getRandomValues(new Uint16Array(1))[0]%(SHOP.find(x=>x[0]===g.e)[3]||9999),hue:crypto.getRandomValues(new Uint16Array(1))[0]%360});else w.gifts=w.gifts.filter(x=>x!==g);setW(w);shop();if(win)celebrate(g.e);note(win?'🎉 Повезло! Ещё 3 таких же подарка':'Не повезло. Подарок сгорел')}
 function sell(id){const w=wallet(),g=w.gifts.find(g=>g.id===id);if(!g)return;const sum=worth(g);w.spent-=sum;logw(w,'Продал '+label(g)+' за '+sum+' ⭐');w.gifts=w.gifts.filter(x=>x!==g);setW(w);shop();note('Продано за '+sum+' ⭐')}
 function sure(text,ask,go){const b=el('button','',text);b.type='button';let armed=false;b.onclick=()=>{if(armed)return go();armed=true;b.textContent=ask;setTimeout(()=>{armed=false;b.textContent=text},3000)};return b}
 const logw=(w,t)=>{w.log=[{d:Date.now(),t},...(w.log||[])].slice(0,50)};
@@ -471,7 +529,7 @@ async function redeem(c){try{const[p,sig]=JSON.parse(new TextDecoder().decode(un
   const x=JSON.parse(p),w=wallet();if(x.id in w.got)return note('Этот код уже использован');w.got[x.id]=x.n;logw(w,'Код на '+x.n+' ⭐');setW(w);$('promo').value='';shop();note('+'+x.n+' ⭐')}catch(e){note('Неверный код')}}
 $('promoGo').onclick=()=>redeem($('promo').value);
 $('invite').onclick=()=>{const u=location.origin+location.pathname+'#u='+me.nick;if(navigator.share)navigator.share({title:'Terrogram',text:'Пиши мне в Terrogram',url:u}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(u).then(()=>note('Ссылка скопирована'));else note(u)};
-function receiveGift(g){if(!okGift(g))return;const w=wallet();w.gifts.push({id:'g'+Date.now()+g.num,e:g.e,num:g.num,hue:g.hue,x:g.x===4?4:0});logw(w,'Получил подарок '+label(g));setW(w);note('Тебе подарок! Он в профиле')}
+function receiveGift(g){if(!okGift(g))return;const w=wallet();w.gifts.push({id:'g'+Date.now()+g.num,e:g.e,num:g.num,hue:g.hue,x:g.x===4?4:0});logw(w,'Получил подарок '+label(g));setW(w);note('Тебе подарок! Он в профиле');celebrate(g.e)}
 const ST=['😀','😂','😍','😎','😭','😡','👍','🙏','🎉','🔥','💔','🤡'];
 const jget=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
 const addDrop=d=>{if(d&&typeof d.e==='string'&&!SHOP.some(x=>x[0]===d.e))SHOP.push([d.e,String(d.name).slice(0,20),+d.price,+d.max])};
@@ -488,10 +546,10 @@ ST.forEach(e=>{const b=el('button','ghost',e);b.type='button';b.onclick=()=>{$('
 let viewing=null;
 function friend(n){const h=chats[n];if(!h)return;paint($('fava'),h.ava,h.name);$('fname').textContent=h.name+tag(n);paintHead('fhead',h.bg);$('fnick').textContent='@'+n+(h.seen?' · '+ago(h.seen):'');
   $('fbio').textContent=h.bio||'О себе пока ничего';const G=$('fgifts');G.textContent='';(h.gifts||[]).filter(okGift).forEach(g=>G.append(card(g)));
-  if(!G.children.length)G.append(el('small','','Подарков пока не видно'));$('fblock').textContent=blocked(n)?'Разблокировать':'Заблокировать'}
+  if(!G.children.length)G.append(el('small','','Подарков пока не видно'));$('fblock').textContent=blocked(n)?'Разблокировать':'Заблокировать';$('fmute').textContent=h.mute?'🔔 Включить звук':'🔕 Без звука'}
 function openFriend(n){if(n===me.nick)return profile();if(!chats[n]){chat(n).hidden=true;save()}viewing=n;friend(n);show('fprof');hi(n,true)}
 function head(){const h=chats[cur];if(!h||cur===BOT||cur===ADC||cur===SAVED)return;if(!h.room)return openFriend(cur);
-  const I=$('info');if(!I.hidden)return I.hidden=true;if(h.room.type!=='g')return;I.textContent='';I.append(el('small','','Участники:'));
+  const I=$('info');if(!I.hidden)return I.hidden=true;I.textContent='';{const mb=el('button','ghost',h.mute?'🔔 Включить звук':'🔕 Без звука');mb.type='button';mb.onclick=()=>{toggleMute(cur);I.hidden=true};I.append(mb)}if(h.room.type!=='g'){I.hidden=false;return}I.append(el('small','','Участники:'));
   Object.entries({...h.members,[me.nick]:me.name}).forEach(([n,w])=>{const x=el('button','ghost',w+' @'+n);x.type='button';x.onclick=()=>openFriend(n);I.append(x);if(h.room.priv&&n!==me.nick){const a=el('button','ghost','🛡');a.type='button';a.onclick=()=>promote(n);I.append(a)}});I.hidden=false}
 $('chAva').onclick=$('chName').onclick=head;
 $('fback').onclick=()=>{viewing=null;show('chat');render()};
@@ -514,7 +572,7 @@ let call=null,ringT=null,tickT=null,streamAC=null,streaming=false;
 const fmt=ms=>{const x=Math.floor(ms/1000);return Math.floor(x/60)+':'+String(x%60).padStart(2,'0')};
 const cstat=t=>$('cstat').textContent=t;
 const gather=pc=>new Promise(r=>{if(pc.iceGatheringState==='complete')return r();const f=()=>{if(pc.iceGatheringState==='complete')r()};pc.addEventListener('icegatheringstatechange',f);setTimeout(r,3500)});
-function mkPc(c){const pc=new RTCPeerConnection(iceCfg());c.pc=pc;c.stream.getTracks().forEach(t=>pc.addTrack(t,c.stream));$('lv').srcObject=c.stream;$('lv').hidden=!c.video;$('cCam').hidden=!c.video;
+function mkPc(c){const pc=new RTCPeerConnection(iceCfg());c.pc=pc;c.stream.getTracks().forEach(t=>pc.addTrack(t,c.stream));$('lv').srcObject=c.stream;$('lv').hidden=!c.video;$('cCam').hidden=!c.video;$('cScr').hidden=!c.video||!(navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia);
   pc.ontrack=e=>{$('rv').srcObject=e.streams[0];$('rv').play&&$('rv').play().catch(()=>{})};
   pc.onconnectionstatechange=()=>{const s=pc.connectionState;if(s==='connected'){clearInterval(ringT);ringT=null;c.t0=Date.now();clearInterval(tickT);tickT=setInterval(()=>cstat(fmt(Date.now()-c.t0)),1000);cstat('0:00')}
     if(s==='failed')endCall(true,'Связь не установилась. На мобильном интернете может помочь TURN-сервер')}}
@@ -527,7 +585,8 @@ async function sendSdp(c,ty){const{sdp,cands,mid}=packLocal(c.pc),P=[];for(let i
 async function flush(c){const L=c.pend||[];c.pend=[];for(const l of L){try{await c.pc.addIceCandidate({candidate:l,sdpMid:c.mid||'0',sdpMLineIndex:0})}catch(e){}}}
 function ui(on,incoming,name,text){$('callui').hidden=!on;if(on){$('cname').textContent=name;cstat(text);$('cAcc').hidden=!incoming}}
 function stopRing(){clearInterval(ringT);ringT=null}
-function endCall(send,msg){const c=call;if(!c)return;call=null;if(send)seal(c.n,{t:'call',id:c.id,k:'end',t0:Date.now()});
+function endCall(send,msg){const c=call;if(!c)return;call=null;try{logCall(c)}catch(e){}if(c.screen)try{c.screen.getTracks().forEach(t=>t.stop())}catch(e){}
+  if(send)seal(c.n,{t:'call',id:c.id,k:'end',t0:Date.now()});
   stopRing();clearInterval(tickT);tickT=null;clearTimeout(c.to);try{c.pc&&c.pc.close()}catch(e){}c.stream&&c.stream.getTracks().forEach(t=>t.stop());
   $('rv').srcObject=$('lv').srcObject=null;ui(false);if(msg)note(msg)}
 function missed(n){const h=chat(n);h.msgs.push({id:'c'+Date.now(),text:'📞 Пропущенный звонок',time:Date.now(),me:false});h.hidden=false;save();render()}
@@ -556,6 +615,51 @@ $('cAcc').onclick=acceptCall;$('cEnd').onclick=()=>endCall(true);
 $('cMute').onclick=()=>{const t=call&&call.stream&&call.stream.getAudioTracks()[0];if(t){t.enabled=!t.enabled;$('cMute').classList.toggle('off',!t.enabled)}};
 $('cCam').onclick=()=>{const t=call&&call.stream&&call.stream.getVideoTracks()[0];if(t){t.enabled=!t.enabled;$('cCam').classList.toggle('off',!t.enabled)}};
 $('callA').onclick=()=>startCall(cur,false);$('callV').onclick=()=>startCall(cur,true);
+const PH='<svg class="ic" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>';
+const clog=()=>jget('m_cl_'+me.nick,[]);
+function logCall(c){const L=clog();L.unshift({n:c.n,dir:c.role==='out'?'out':(c.accepted?'in':'miss'),v:!!c.video,t:Date.now(),d:c.t0?Date.now()-c.t0:0});localStorage.setItem('m_cl_'+me.nick,JSON.stringify(L.slice(0,60)))}
+function callsScreen(){const L=$('clist');L.textContent='';const A=clog();if(!A.length)L.append(el('div','empty','Звонков пока не было'));
+  A.forEach(x=>{const h=chats[x.n],r=el('div','row'),a=el('div','ava'),t=el('div'),b=el('button','ghost');paint(a,h?h.ava:'',h?h.name:x.n);
+    const nm=el('b','',(h?h.name:x.n)+tag(x.n));if(x.dir==='miss')nm.style.color='#e0443e';
+    t.append(nm,el('small','',({out:'↗ Исходящий',in:'↙ Входящий',miss:'↙ Пропущенный'})[x.dir]+(x.v?' · видео':'')+(x.d?' · '+fmt(x.d):'')+' · '+new Date(x.t).toLocaleString('ru',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})));
+    b.type='button';b.innerHTML=PH;b.onclick=e=>{e.stopPropagation();startCall(x.n,x.v)};r.append(a,t,b);r.onclick=()=>{if(h)openFriend(x.n)};L.append(r)})}
+function stopScr(){const c=call;if(!c||!c.screen)return;c.screen.getTracks().forEach(t=>t.stop());const snd=c.pc.getSenders().find(s=>s.track&&s.track.kind==='video');snd&&c.cam&&snd.replaceTrack(c.cam);$('lv').srcObject=c.stream;c.screen=null;$('cScr').classList.remove('on')}
+$('cScr').onclick=async()=>{const c=call;if(!c||!c.pc)return;if(c.screen)return stopScr();const snd=c.pc.getSenders().find(s=>s.track&&s.track.kind==='video');if(!snd)return note('Демонстрация работает в видеозвонке');
+  try{const ds=await navigator.mediaDevices.getDisplayMedia({video:true}),t=ds.getVideoTracks()[0];c.screen=ds;c.cam=snd.track;await snd.replaceTrack(t);$('lv').srcObject=ds;t.onended=stopScr;$('cScr').classList.add('on')}catch(e){note('Не получилось начать демонстрацию экрана')}};
+// ---- без звука
+function toggleMute(n){const h=chats[n];if(!h)return;h.mute=!h.mute;save();note(h.mute?'Уведомления выключены':'Звук включён');render()}
+$('fmute').onclick=()=>{toggleMute(viewing);friend(viewing)};
+// ---- истории
+const stor=()=>jget('m_st_'+me.nick,{mine:[],by:{}}),savSt=o=>localStorage.setItem('m_st_'+me.nick,JSON.stringify(o));
+const fresh=L=>(L||[]).filter(x=>Date.now()-x.time<864e5);
+const dataBlob=d=>{const b=atob(d.split(',')[1]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new Blob([u],{type:'image/jpeg'})};
+function shrink(file,max){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>{const k=Math.min(1,max/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(i.src);res(c.toDataURL('image/jpeg',.7))};i.onerror=rej;i.src=URL.createObjectURL(file)})}
+async function publishStory(dataUrl,text){const id='s'+Date.now(),blob=dataBlob(dataUrl);await store(id,blob);const f=await upload(await blob.arrayBuffer(),{kind:'story',mime:'image/jpeg'});
+  const o=stor();o.mine.push({id,time:Date.now(),text:String(text||'').slice(0,120),has:true});savSt(o);let k=0;
+  for(const n in chats){const h=chats[n];if(h.pub&&!h.room&&![BOT,ADC,SAVED].includes(n)){seal(n,{t:'story',id,text:String(text||'').slice(0,120),time:Date.now(),f});k++}}
+  renderStories();note(k?'История опубликована: увидят '+k+' друз.':'История опубликована. Друзья увидят её после обмена сообщениями')}
+async function gotStory(n,d){if(!/^s\d{10,14}$/.test(String(d.id))||Date.now()-(+d.time)>864e5||!d.f||!String(d.f.url).startsWith('https://ntfy.sh/file/'))return;
+  const o=stor(),L=o.by[n]=o.by[n]||[];if(L.some(x=>x.id===d.id))return;L.push({id:d.id,time:+d.time,text:String(d.text||'').slice(0,120),f:{url:d.f.url,k:d.f.k,iv:d.f.iv},has:false});savSt(o);await loadStory(n,d.id);renderStories()}
+async function loadStory(n,id){const o=stor(),s=(o.by[n]||[]).find(x=>x.id===id);if(!s||s.has||!s.f)return;
+  try{const r=await fetch(s.f.url);if(!r.ok)return;const bytes=await crypto.subtle.decrypt({name:'AES-GCM',iv:un(s.f.iv)},await aes(s.f.k),await r.arrayBuffer());await store(id,new Blob([bytes],{type:'image/jpeg'}));s.has=true;savSt(o)}catch(e){}}
+let folder='Все';
+const inFolder=(n,h)=>folder==='Все'||(folder==='Друзья'?!h.room&&![BOT,ADC,SAVED].includes(n):folder==='Группы'?!!h.room&&h.room.type==='g':!!h.room&&h.room.type==='c');
+function renderFolders(){const C=$('folders');if(!C||!me)return;C.textContent='';const vis=Object.keys(chats).filter(n=>!chats[n].hidden);
+  ['Все','Друзья','Группы','Каналы'].forEach(f=>{const save=folder;folder=f;const k=vis.filter(n=>inFolder(n,chats[n])).length;folder=save;const b=el('button','chip'+(f===folder?' on':''),f+' '+k);b.type='button';b.onclick=()=>{folder=f;render()};C.append(b)})}
+function renderStories(){const C=$('stories');if(!C||!me)return;C.textContent='';const o=stor(),add=el('div','story add'),a=el('div','ava','+');add.append(a,el('div','','История'));add.onclick=()=>$('sfile').click();C.append(add);
+  const mine=fresh(o.mine);if(mine.length){const m=el('div','story'),av=el('div','ava');paint(av,me.ava,me.name);m.append(av,el('div','','Моя'));m.onclick=()=>viewStories(me.nick,mine);C.append(m)}
+  for(const n in o.by){const L=fresh(o.by[n]);if(!L.length)continue;const h=chats[n],m=el('div','story'),av=el('div','ava');paint(av,h?h.ava:'',h?h.name:n);m.append(av,el('div','',h?h.name:n));m.onclick=()=>viewStories(n,L);C.append(m)}}
+let sv=null;
+async function viewStories(n,L){sv={n,L,i:0};$('sview').hidden=false;await showStory()}
+async function showStory(){const{n,L,i}=sv,s=L[i];clearTimeout(sv.t);if(!s)return closeStory();
+  $('sbar').textContent='';L.forEach((x,k)=>$('sbar').append(el('i',k<=i?'on':'')));$('shead').textContent=(n===me.nick?'Моя история':(chats[n]?chats[n].name:n))+' · '+new Date(s.time).toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'});
+  $('scaption').textContent=s.text||'';$('sshow').removeAttribute('src');try{const b=await store(s.id);if(b)$('sshow').src=URL.createObjectURL(b);else await loadStory(n,s.id)}catch(e){}
+  $('sact').textContent='';if(n===me.nick){const d=el('button','ghost','Удалить');d.type='button';d.onclick=e=>{e.stopPropagation();const o=stor();o.mine=o.mine.filter(x=>x.id!==s.id);savSt(o);closeStory();renderStories()};$('sact').append(d)}
+  sv.t=setTimeout(()=>{sv.i++;showStory()},5000)}
+function closeStory(){if(sv)clearTimeout(sv.t);sv=null;$('sview').hidden=true;renderStories()}
+$('sview').onclick=e=>{if(!sv)return;if(e.clientX<innerWidth/3&&sv.i>0)sv.i--;else sv.i++;showStory()};
+$('sfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{window.pend=await shrink(f,900);$('simg').src=window.pend;$('scap').value='';$('scomp').hidden=false}catch(x){note('Не получилось открыть фото')}};
+$('spub').onclick=()=>{const d=window.pend;$('scomp').hidden=true;if(d)publishStory(d,$('scap').value)};$('sno').onclick=()=>$('scomp').hidden=true;
 async function stream(){if(streaming||!me||!kp)return;streaming=true;
   try{streamAC=new AbortController();const r=await fetch('https://ntfy.sh/'+box(me.nick)+'/json',{signal:streamAC.signal}),rd=r.body.getReader(),dec=new TextDecoder();let buf='';
     for(;;){const{done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;
@@ -584,30 +688,35 @@ $('keySave').onclick=()=>{const k=$('key').value.trim();try{localStorage.setItem
 function note(t){const n=$('note');n.textContent=t;n.hidden=false;clearTimeout(n.t);n.t=setTimeout(()=>n.hidden=true,4000)}
 $('keyBtn').onclick=askKey;
 function provider(k){
-  if(!k)return{name:'бесплатный',url:'https://text.pollinations.ai/openai',model:'openai',key:''};
+  if(!k)return null;
   if(k.includes('|')){const [url,model,key]=k.split('|').map(x=>x.trim());return{name:model,url,model,key}}
   const P=(name,url,model)=>({name,url,model,key:k});
   if(k.startsWith('sk-ant-'))return{name:'Claude Sonnet 5.5',claude:true,url:'https://api.anthropic.com/v1/messages',model:'claude-sonnet-5-5',key:k};
-  if(k.startsWith('gsk_'))return P('Groq','https://api.groq.com/openai/v1/chat/completions','openai/gpt-oss-120b');
+  if(k.startsWith('gsk_')){const g=P('Groq','https://api.groq.com/openai/v1/chat/completions','openai/gpt-oss-120b');g.models=['openai/gpt-oss-120b','llama-3.3-70b-versatile','openai/gpt-oss-20b'];return g}
   if(k.startsWith('sk-or-'))return P('OpenRouter','https://openrouter.ai/api/v1/chat/completions','openrouter/free');
   if(/^(AIza|AQ\.)/.test(k))return P('Gemini','https://generativelanguage.googleapis.com/v1beta/openai/chat/completions','gemini-flash-latest');
   if(k.startsWith('sk-'))return P('DeepSeek','https://api.deepseek.com/chat/completions','deepseek-flash');
   return null}
+const NOKEY='Чтобы я отвечал, нужен бесплатный ключ Groq (карта не нужна):\n1) открой console.groq.com/keys\n2) нажми Create API Key и скопируй ключ (он начинается с gsk_)\n3) вставь его в поле ниже и нажми «Сохранить».';
 async function askBot(){
-  const h=chats[BOT];busy=true;render();
+  const h=chats[BOT];const P=provider(getKey());
+  if(!P){h.msgs.push({text:NOKEY,time:Date.now(),me:false,err:true});save();render();askKey();return}
+  busy=true;render();
   const hist=h.msgs.filter(m=>!m.err).slice(-20);while(hist.length&&!hist[0].me)hist.shift();
   let text,err=false;
   try{
-    const P=provider(getKey());if(!P)throw new Error('не узнал ключ. Для другого сервиса впиши: адрес|модель|ключ');
-    const system='Ты ИИ-бот по имени AI внутри мессенджера. Твоя модель: '+P.model+'. Отвечай коротко и дружелюбно, на языке собеседника, без markdown-разметки.';
+    const system='Ты ИИ-бот по имени AI внутри мессенджера Terrogram. Отвечай коротко и дружелюбно, на языке собеседника, без markdown-разметки.';
     const messages=hist.map(m=>({role:m.me?'user':'assistant',content:m.text}));
-    const r=await fetch(P.url,{method:'POST',
-      headers:P.claude?{'content-type':'application/json','x-api-key':P.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'}:{'content-type':'application/json',...(P.key?{authorization:'Bearer '+P.key}:{})},
-      body:JSON.stringify(P.claude?{model:P.model,max_tokens:4000,system,messages}:{model:P.model,messages:[{role:'system',content:system},...(P.key?messages:messages.slice(-6))]})});
-    const d=await r.json().catch(()=>({}));
-    if(!r.ok)throw new Error(r.status===402?'бесплатный лимит: подожди 45 секунд и напиши ещё раз':r.status===429?'лимит запросов исчерпан, попробуй позже':r.status===401?'неверный ключ, нажми «Ключ»':d.error?.message||r.status);
-    text=(P.claude?d.content.filter(b=>b.type==='text').map(b=>b.text).join(''):d.choices?.[0]?.message?.content)||'Не получилось ответить, попробуй иначе.';
-  }catch(e){err=true;text=/exceeded_limit/.test(e.message)?'Лимит Claude исчерпан, попробуй позже.':'Ошибка: '+e.message.slice(0,150)}
+    const models=P.models||[P.model];let r,d;
+    for(const model of models){
+      r=await fetch(P.url,{method:'POST',
+        headers:P.claude?{'content-type':'application/json','x-api-key':P.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'}:{'content-type':'application/json',authorization:'Bearer '+P.key},
+        body:JSON.stringify(P.claude?{model,max_tokens:4000,system,messages}:{model,messages:[{role:'system',content:system},...messages]})});
+      d=await r.json().catch(()=>({}));
+      if(r.ok||!(r.status===400||r.status===404)||!/model/i.test(JSON.stringify(d.error||'')))break}
+    if(!r.ok)throw new Error(r.status===401?'неверный ключ. Нажми «Ключ» и вставь новый':r.status===403?'сервис не пускает из твоего региона или ключ заблокирован. Попробуй VPN или ключ другого сервиса (OpenRouter)':r.status===429?'лимит бесплатных запросов, попробуй через минуту':d.error?.message||('код '+r.status));
+    text=(P.claude?d.content.filter(b=>b.type==='text').map(b=>b.text).join(''):d.choices?.[0]?.message?.content)||'Не получилось ответить, попробуй переформулировать.';
+  }catch(e){err=true;const m=String(e.message||e);text=/Failed to fetch|Load failed|NetworkError/i.test(m)?'Нет связи с сервисом ИИ. Проверь интернет, а если сайт открыт внутри другого приложения, открой его в Safari или Chrome.':/exceeded_limit/.test(m)?'Лимит Claude исчерпан, попробуй позже.':'Ошибка: '+m.slice(0,160)}
   h.msgs.push({text,time:Date.now(),me:false,err});busy=false;save();render();
 }
 $('backup').onclick=()=>{let pw='';try{pw=localStorage.getItem('m_pw_'+me.nick)}catch(e){}
